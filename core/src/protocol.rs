@@ -18,7 +18,12 @@ pub struct RpcRequest {
 }
 
 #[derive(Debug, Deserialize)]
-#[serde(tag = "method", content = "params", rename_all = "camelCase")]
+#[serde(
+    tag = "method",
+    content = "params",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
 pub enum RpcAction {
     Ping,
     ListDevices,
