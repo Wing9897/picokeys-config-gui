@@ -88,8 +88,8 @@ jobs:
         with:
           tag_name: latest
           name: Latest Build
-          prerelease: true
-          make_latest: "false"
+          prerelease: false
+          make_latest: "true"
           files: |
             app/release/*.exe
             app/release/*.dmg
