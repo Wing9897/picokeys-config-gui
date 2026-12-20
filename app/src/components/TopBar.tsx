@@ -76,9 +76,11 @@ export function TopBar({
       {/* Left: Brand + Device Switcher */}
       <div className="flex min-w-0 items-center gap-3">
         <div className="flex shrink-0 items-center gap-2 pr-1">
-          <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] shadow-xs">
-            <KeyRound className="h-3.5 w-3.5" strokeWidth={2.2} />
-          </div>
+          <img
+            src="./icon.png"
+            alt="PicoKeys Config GUI"
+            className="h-6 w-6 object-contain"
+          />
           <span className="text-[13px] font-semibold tracking-tight text-[var(--text-primary)]">
             PicoKeys Config GUI
           </span>

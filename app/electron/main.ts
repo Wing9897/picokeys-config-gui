@@ -220,6 +220,7 @@ function createMainWindow() {
     minHeight: 620,
     backgroundColor: '#e8ecf0',
     title: 'PicoKeys Config GUI',
+    icon: join(__dirname, '../dist/icon.png'),
     autoHideMenuBar: true,
     titleBarStyle: 'hidden',
     titleBarOverlay: {
