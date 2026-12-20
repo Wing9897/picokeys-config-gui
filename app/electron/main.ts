@@ -304,6 +304,19 @@ if (!gotLock) {
     },
   );
 
+  const ALLOWED_EXTERNAL_URLS = new Set([
+    'https://webauthn.io/profile',
+    'https://www.picokeys.com/',
+  ]);
+
+  ipcMain.handle('ui:openExternalLink', async (_event, url: unknown) => {
+    if (typeof url === 'string' && ALLOWED_EXTERNAL_URLS.has(url)) {
+      await shell.openExternal(url);
+      return true;
+    }
+    return false;
+  });
+
   ipcMain.handle('ui:openSecurityKeySettings', async () => {
     if (process.platform === 'win32') {
       await shell.openExternal('ms-settings:signinoptions-securitykey');

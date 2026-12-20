@@ -375,6 +375,7 @@ export interface BokuNoKeyApi {
   ) => Promise<RpcResult<{ deleted: boolean }>>;
   setTitleBarTheme?: (color: string, symbolColor: string) => Promise<boolean>;
   openSecurityKeySettings?: () => Promise<boolean>;
+  openExternalLink?: (url: string) => Promise<boolean>;
   relaunchAsAdmin?: () => Promise<boolean>;
 }
 

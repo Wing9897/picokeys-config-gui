@@ -459,13 +459,32 @@ fn build_hsm_keygen_payload(algorithm: &str) -> Result<Vec<u8>> {
     let mut pub_key_do = Vec::new();
     match algorithm.to_ascii_uppercase().as_str() {
         "ECC-P256" | "SECP256R1" | "P256" => {
-            // id-TA-ECDSA-SHA-256 + secp256r1 (1.2.840.10045.3.1.7)
+            // id-TA-ECDSA-SHA-256
             pub_key_do.extend_from_slice(&[
                 0x06, 0x0A, 0x04, 0x00, 0x7F, 0x00, 0x07, 0x02, 0x02, 0x02, 0x02, 0x03,
             ]);
-            pub_key_do.extend_from_slice(&[
-                0x06, 0x08, 0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x03, 0x01, 0x07,
-            ]);
+            // secp256r1 (NIST P-256) explicit domain parameters (BSI TR-03110 / SmartCard-HSM)
+            pub_key_do.extend_from_slice(&[0x81, 0x20]);
+            pub_key_do.extend_from_slice(&hex::decode(
+                "FFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFF",
+            ).unwrap());
+            pub_key_do.extend_from_slice(&[0x82, 0x20]);
+            pub_key_do.extend_from_slice(&hex::decode(
+                "FFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFC",
+            ).unwrap());
+            pub_key_do.extend_from_slice(&[0x83, 0x20]);
+            pub_key_do.extend_from_slice(&hex::decode(
+                "5AC635D8AA3A93E7B3EBBD55769886BC651D06B0CC53B0F63BCE3C3E27D2604B",
+            ).unwrap());
+            pub_key_do.extend_from_slice(&[0x84, 0x41]);
+            pub_key_do.extend_from_slice(&hex::decode(
+                "046B17D1F2E12C4247F8BCE6E563A440F277037D812DEB33A0F4A13945D898C2964FE342E2FE1A7F9B8EE7EB4A7C0F9E162BCE33576B315ECECBB6406837BF51F5",
+            ).unwrap());
+            pub_key_do.extend_from_slice(&[0x85, 0x20]);
+            pub_key_do.extend_from_slice(&hex::decode(
+                "FFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551",
+            ).unwrap());
+            pub_key_do.extend_from_slice(&[0x87, 0x01, 0x01]);
         }
         "ECC-P384" | "SECP384R1" | "P384" => {
             // id-TA-ECDSA-SHA-384 + secp384r1 (1.3.132.0.34)
@@ -493,12 +512,16 @@ fn build_hsm_keygen_payload(algorithm: &str) -> Result<Vec<u8>> {
         }
     }
 
-    // Minimal SmartCard-HSM CVC request body: 5F29 (CPI=00) + 7F49 (public key template)
-    let mut payload = Vec::with_capacity(4 + 3 + pub_key_do.len());
+    // SmartCard-HSM CVC request body: 5F29 (CPI=00) + 42 (CAR) + 7F49 (public key) + 5F20 (CHR)
+    let mut payload = Vec::with_capacity(4 + 10 + 4 + pub_key_do.len() + 11);
     payload.extend_from_slice(&[0x5F, 0x29, 0x01, 0x00]);
+    payload.extend_from_slice(&[0x42, 0x08]);
+    payload.extend_from_slice(b"UTDUMMY1");
     payload.extend_from_slice(&[0x7F, 0x49]);
     push_ber_len(&mut payload, pub_key_do.len());
     payload.extend_from_slice(&pub_key_do);
+    payload.extend_from_slice(&[0x5F, 0x20, 0x08]);
+    payload.extend_from_slice(b"UTKEY001");
     Ok(payload)
 }
 
@@ -628,11 +651,11 @@ mod tests {
     #[test]
     fn test_build_hsm_keygen_payload_ecc_and_rsa() {
         let ecc = build_hsm_keygen_payload("ECC-P256").unwrap();
-        assert_eq!(&ecc[0..6], &[0x5F, 0x29, 0x01, 0x00, 0x7F, 0x49]);
-        assert!(ecc.len() > 16);
+        assert_eq!(&ecc[0..6], &[0x5F, 0x29, 0x01, 0x00, 0x42, 0x08]);
+        assert!(ecc.len() > 200);
 
         let rsa = build_hsm_keygen_payload("RSA-2048").unwrap();
-        assert!(rsa.ends_with(&[0x02, 0x02, 0x08, 0x00]));
+        assert!(rsa.ends_with(b"UTKEY001"));
 
         assert!(build_hsm_keygen_payload("UNKNOWN").is_err());
     }

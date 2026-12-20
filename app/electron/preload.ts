@@ -61,6 +61,8 @@ const api: BokuNoKeyApi = {
     ipcRenderer.invoke('ui:setTitleBar', { color, symbolColor }) as Promise<boolean>,
   openSecurityKeySettings: () =>
     ipcRenderer.invoke('ui:openSecurityKeySettings') as Promise<boolean>,
+  openExternalLink: (url) =>
+    ipcRenderer.invoke('ui:openExternalLink', url) as Promise<boolean>,
   relaunchAsAdmin: () => ipcRenderer.invoke('ui:relaunchAsAdmin') as Promise<boolean>,
 };
 

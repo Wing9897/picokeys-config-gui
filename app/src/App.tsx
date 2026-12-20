@@ -1,6 +1,7 @@
 import { AlertCircle, Check, KeyRound, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { getFeatureAvailability, type NavId } from './capabilities';
+import { AboutPanel } from './components/AboutPanel';
 import { ApduConsole } from './components/ApduConsole';
 import { AuditPanel } from './components/AuditPanel';
 import { ChipMatrixPanel } from './components/ChipMatrixPanel';
@@ -60,7 +61,7 @@ export function App() {
 
   // If switching to a device that doesn't support the currently active tab, fall back to overview
   useEffect(() => {
-    if (activeTab === 'chips') return;
+    if (activeTab === 'chips' || activeTab === 'about') return;
     if (!deviceInfo) {
       setActiveTab('overview');
       return;
@@ -97,7 +98,11 @@ export function App() {
 
         <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
           <main className="flex-1 overflow-y-auto px-8 py-8">
-            {activeTab === 'chips' ? (
+            {activeTab === 'about' ? (
+              <div className="mx-auto max-w-2xl">
+                <AboutPanel coreVersion={coreVersion} />
+              </div>
+            ) : activeTab === 'chips' ? (
               <div className="mx-auto max-w-4xl">
                 <ChipMatrixPanel deviceInfo={deviceInfo} />
               </div>

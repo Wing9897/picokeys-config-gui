@@ -3,7 +3,7 @@
 use crate::apdu::push_ber_len;
 use crate::tlv::find_ber_tlv;
 
-const CVC_RECURSE_TAGS: &[u16] = &[0x7F21, 0x7F4E, 0x7F49];
+const CVC_RECURSE_TAGS: &[u16] = &[0x67, 0x7F21, 0x7F4E, 0x7F49];
 
 pub fn base64_encode(data: &[u8]) -> String {
     const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";

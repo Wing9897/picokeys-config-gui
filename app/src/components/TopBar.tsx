@@ -1,6 +1,7 @@
 import {
   Check,
   ChevronDown,
+  ExternalLink,
   KeyRound,
   Palette,
   RefreshCw,
@@ -259,6 +260,26 @@ export function TopBar({
                   {coreVersion ? `v${coreVersion}` : 'offline'}
                 </span>
               </div>
+            </div>
+
+            <div className="mt-3 space-y-1 border-t border-[var(--divider)] pt-2.5">
+              <div className="px-1 text-[10px] font-medium text-[var(--text-muted)]">實用連結</div>
+              <button
+                type="button"
+                onClick={() => window.bokuNoKey?.openExternalLink?.('https://webauthn.io/profile')}
+                className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs text-[var(--text-secondary)] transition hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+              >
+                <span>WebAuthn / Passkey 測試</span>
+                <ExternalLink className="h-3 w-3 opacity-60" />
+              </button>
+              <button
+                type="button"
+                onClick={() => window.bokuNoKey?.openExternalLink?.('https://www.picokeys.com/')}
+                className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs text-[var(--text-secondary)] transition hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+              >
+                <span>PicoKeys 官網（刷韌體）</span>
+                <ExternalLink className="h-3 w-3 opacity-60" />
+              </button>
             </div>
           </div>
         )}

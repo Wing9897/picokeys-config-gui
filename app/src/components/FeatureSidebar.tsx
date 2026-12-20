@@ -4,6 +4,7 @@ import {
   CreditCard,
   FileKey2,
   Fingerprint,
+  Info,
   LayoutDashboard,
   Lock,
   RotateCcw,
@@ -50,6 +51,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { id: 'phy', label: '硬體配置', icon: Sliders },
       { id: 'reset', label: '出廠重置', icon: RotateCcw, danger: true },
+      { id: 'about', label: '關於', icon: Info },
     ],
   },
 ];

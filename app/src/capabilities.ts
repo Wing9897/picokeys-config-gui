@@ -11,7 +11,8 @@ export type NavId =
   | 'audit'
   | 'secureboot'
   | 'phy'
-  | 'reset';
+  | 'reset'
+  | 'about';
 
 export interface ChipProfile {
   id: 'RP2040' | 'RP2350' | 'ESP32-S2' | 'ESP32-S3' | 'ESP32' | 'UNKNOWN';
@@ -100,7 +101,7 @@ export function getFeatureAvailability(
   id: NavId,
   info: DeviceInfo | null,
 ): FeatureAvailability {
-  if (id === 'chips') {
+  if (id === 'chips' || id === 'about') {
     return { enabled: true };
   }
 
