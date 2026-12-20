@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="app/public/icon.png" alt="PicoKeys Config GUI Logo" width="84" />
+</p>
+
 # PicoKeys Config GUI (`picokeys-config-gui`) v0.2
 
 > **⚠️ 免責聲明：這是一個非官方的第三方開源工具，與 PicoKey 商業專案或原作者無任何關聯。**
