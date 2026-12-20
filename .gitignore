@@ -1,0 +1,12 @@
+# Rust
+**/target/
+**/*.rs.bk
+
+# Node / Electron
+node_modules/
+app/dist/
+app/dist-electron/
+app/release/
+*.log
+.DS_Store
+Thumbs.db

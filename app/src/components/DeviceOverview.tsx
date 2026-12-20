@@ -1,0 +1,204 @@
+import { ArrowRight, KeyRound, Shield } from 'lucide-react';
+import { getChipProfile, getFeatureAvailability, type NavId } from '../capabilities';
+import type { DeviceInfo, HsmDetails } from '../types';
+import { Button, SectionTitle, StatusDot, Surface } from './ui';
+
+interface DeviceOverviewProps {
+  info: DeviceInfo;
+  hsmDetails: HsmDetails | null;
+  onJumpToTab: (tab: NavId) => void;
+}
+
+export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverviewProps) {
+  const isWebCcid = info.reader.startsWith('webccid::');
+  const ccidChannel = isWebCcid ? 'WebCCID (WinUSB)' : 'PC/SC';
+  const chip = getChipProfile(info.platform);
+
+  const specs = [
+    { label: '產品類型', value: info.productType },
+    { label: '硬體平台', value: `${chip.label} · ${chip.architecture}` },
+    { label: '硬體加密加速', value: chip.hwCrypto },
+    { label: '主金鑰儲存', value: chip.keyStorage },
+    { label: '韌體版本', value: info.version },
+    { label: '序列編號', value: info.serial ? String(info.serial) : '—' },
+    { label: '介面外形', value: info.formFactor === 'N/A' ? '—' : info.formFactor },
+    { label: '目前通訊通道', value: ccidChannel },
+    { label: '讀卡機識別碼', value: info.reader, mono: true },
+  ];
+
+  const matrixItems: { id: NavId; label: string; channel: string }[] = [
+    { id: 'passkeys', label: 'FIDO2 / Passkeys', channel: 'USB HID (CTAP2)' },
+    { id: 'oath', label: 'OATH (TOTP / HOTP)', channel: ccidChannel },
+    { id: 'hsm', label: 'Pico HSM', channel: ccidChannel },
+    { id: 'piv', label: 'PIV Smart Card', channel: ccidChannel },
+    { id: 'openpgp', label: 'OpenPGP Card', channel: ccidChannel },
+    { id: 'phy', label: 'Pico Rescue / PHY', channel: ccidChannel },
+    { id: 'secureboot', label: 'Secure Boot', channel: ccidChannel },
+    { id: 'audit', label: '安全稽核 / 報告匯出', channel: '本機唯讀' },
+  ];
+
+  return (
+    <div className="space-y-8">
+      {/* Clean Hero */}
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
+            {info.hasHsm ? (
+              <Shield className="h-5 w-5" strokeWidth={1.7} />
+            ) : (
+              <KeyRound className="h-5 w-5" strokeWidth={1.7} />
+            )}
+          </div>
+          <div>
+            <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+              {info.productType}
+            </h1>
+            <div className="mt-1 flex items-center gap-2 text-xs text-[var(--text-muted)]">
+              <span className="font-mono">{chip.id}</span>
+              <span className="opacity-40">·</span>
+              <span className="font-mono">v{info.version}</span>
+              <span className="opacity-40">·</span>
+              <span>{ccidChannel}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {info.hasOath && (
+            <Button size="sm" onClick={() => onJumpToTab('oath')}>
+              開啟 OATH
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          )}
+          {info.hasHsm && (
+            <Button size="sm" onClick={() => onJumpToTab('hsm')}>
+              管理 HSM
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          )}
+          {info.hasRescue && (
+            <Button variant="secondary" size="sm" onClick={() => onJumpToTab('phy')}>
+              硬體配置
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* HSM Summary Bar */}
+      {info.hasHsm && hsmDetails && (
+        <Surface className="grid grid-cols-2 divide-x divide-[var(--divider)] sm:grid-cols-4">
+          <div className="p-4">
+            <div className="text-[11px] text-[var(--text-muted)]">HSM 狀態</div>
+            <div className="mt-1.5 flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+              <StatusDot tone={hsmDetails.initialized ? 'success' : 'warning'} />
+              {hsmDetails.initialized ? '已初始化' : '未初始化'}
+            </div>
+          </div>
+          <div className="p-4">
+            <div className="text-[11px] text-[var(--text-muted)]">User PIN</div>
+            <div className="mt-1.5 text-xs font-semibold text-[var(--text-primary)]">
+              {hsmDetails.userPin.state === 'blocked'
+                ? '已鎖定'
+                : hsmDetails.userPin.retriesRemaining != null
+                  ? `剩餘 ${hsmDetails.userPin.retriesRemaining} 次`
+                  : hsmDetails.userPin.state}
+            </div>
+          </div>
+          <div className="p-4">
+            <div className="text-[11px] text-[var(--text-muted)]">儲存物件</div>
+            <div className="mt-1.5 font-mono text-xs font-semibold tabular-nums text-[var(--text-primary)]">
+              {hsmDetails.objects.length} 項
+            </div>
+          </div>
+          <div className="p-4">
+            <div className="text-[11px] text-[var(--text-muted)]">DKEK 備份域</div>
+            <div className="mt-1.5 font-mono text-xs font-semibold tabular-nums text-[var(--text-primary)]">
+              {hsmDetails.dkek.available
+                ? `${hsmDetails.dkek.totalShares - hsmDetails.dkek.missingShares}/${hsmDetails.dkek.totalShares} 份`
+                : '未啟用'}
+            </div>
+          </div>
+        </Surface>
+      )}
+
+      {/* Feature Support Matrix Table */}
+      <section className="space-y-2.5">
+        <SectionTitle>目前晶片與韌體支援總表</SectionTitle>
+        <Surface className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[var(--divider)] bg-[var(--bg-input)] text-[11px] text-[var(--text-muted)]">
+                <tr>
+                  <th className="px-4 py-2.5 font-medium">功能模組</th>
+                  <th className="px-4 py-2.5 font-medium">通訊通道</th>
+                  <th className="px-4 py-2.5 font-medium">狀態</th>
+                  <th className="px-4 py-2.5 font-medium">說明</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--divider)]">
+                {matrixItems.map((item) => {
+                  const avail = getFeatureAvailability(item.id, info);
+                  return (
+                    <tr
+                      key={item.id}
+                      onClick={() => avail.enabled && onJumpToTab(item.id)}
+                      className={`transition ${
+                        avail.enabled
+                          ? 'cursor-pointer hover:bg-[var(--bg-surface-hover)]'
+                          : 'opacity-55'
+                      }`}
+                    >
+                      <td className="px-4 py-2.5 font-medium text-[var(--text-primary)]">
+                        {item.label}
+                      </td>
+                      <td className="px-4 py-2.5 font-mono text-[11px] text-[var(--text-muted)]">
+                        {item.channel}
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <span
+                          className={`inline-flex items-center gap-1.5 text-[11px] font-medium ${
+                            avail.enabled ? 'text-emerald-600' : 'text-[var(--text-muted)]'
+                          }`}
+                        >
+                          <StatusDot tone={avail.enabled ? 'success' : 'neutral'} />
+                          {avail.enabled ? '可用' : avail.shortTag ?? '不支援'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2.5 text-[11px] text-[var(--text-secondary)]">
+                        {avail.enabled ? '可點擊開啟管理' : avail.reason}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Surface>
+      </section>
+
+      {/* Hardware & Chip Security Specifications */}
+      <section className="space-y-2.5">
+        <SectionTitle>晶片與硬體規格</SectionTitle>
+        <Surface className="divide-y divide-[var(--divider)]">
+          {specs.map((row) => (
+            <div
+              key={row.label}
+              className="flex items-center justify-between gap-6 px-5 py-3 text-xs"
+            >
+              <span className="shrink-0 text-[var(--text-muted)]">{row.label}</span>
+              <span
+                className={`truncate text-right ${
+                  row.mono
+                    ? 'font-mono text-[11px] text-[var(--text-muted)]'
+                    : 'font-medium tabular-nums text-[var(--text-primary)]'
+                }`}
+              >
+                {row.value}
+              </span>
+            </div>
+          ))}
+        </Surface>
+      </section>
+    </div>
+  );
+}

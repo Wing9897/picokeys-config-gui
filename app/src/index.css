@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="slate"] {
+  --bg-canvas: #e8ecf0;
+  --bg-sidebar: #dde2e8;
+  --bg-surface: #f3f5f8;
+  --bg-surface-hover: #fafbfd;
+  --bg-input: #e9edf2;
+  --bg-input-focus: #f7f9fb;
+  --bg-pill: rgba(148, 163, 184, 0.28);
+  --bg-pill-active: #f5f7fa;
+  --bg-badge: #e2e8f0;
+  --bg-console: #eef1f5;
+  --border-subtle: rgba(148, 163, 184, 0.35);
+  --border-strong: rgba(100, 116, 139, 0.38);
+  --divider: rgba(148, 163, 184, 0.25);
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --btn-primary-bg: #1e293b;
+  --btn-primary-hover: #334155;
+  --btn-primary-text: #f5f7fa;
+  --switch-off: rgba(148, 163, 184, 0.55);
+  --switch-on: #334155;
+  --switch-knob: #f5f7fa;
+  --scroll-thumb: rgba(15, 23, 42, 0.16);
+}
+
+[data-theme="warm"] {
+  --bg-canvas: #ece8e1;
+  --bg-sidebar: #e2ddd4;
+  --bg-surface: #f5f2ec;
+  --bg-surface-hover: #faf8f4;
+  --bg-input: #e8e3da;
+  --bg-input-focus: #f8f6f2;
+  --bg-pill: rgba(168, 162, 158, 0.28);
+  --bg-pill-active: #f8f6f2;
+  --bg-badge: #e5dfd5;
+  --bg-console: #f0ece5;
+  --border-subtle: rgba(168, 162, 158, 0.38);
+  --border-strong: rgba(120, 113, 108, 0.38);
+  --divider: rgba(168, 162, 158, 0.26);
+  --text-primary: #292524;
+  --text-secondary: #57534e;
+  --text-muted: #78716c;
+  --btn-primary-bg: #3b342f;
+  --btn-primary-hover: #504741;
+  --btn-primary-text: #faf8f5;
+  --switch-off: rgba(168, 162, 158, 0.55);
+  --switch-on: #44403c;
+  --switch-knob: #faf8f5;
+  --scroll-thumb: rgba(41, 37, 36, 0.16);
+}
+
+[data-theme="sage"] {
+  --bg-canvas: #e3eae6;
+  --bg-sidebar: #d7e0da;
+  --bg-surface: #f0f4f1;
+  --bg-surface-hover: #f7faf8;
+  --bg-input: #e5ece8;
+  --bg-input-focus: #f5f8f6;
+  --bg-pill: rgba(115, 145, 128, 0.24);
+  --bg-pill-active: #f4f8f5;
+  --bg-badge: #dce5df;
+  --bg-console: #eaf0ec;
+  --border-subtle: rgba(115, 145, 128, 0.34);
+  --border-strong: rgba(82, 112, 95, 0.36);
+  --divider: rgba(115, 145, 128, 0.24);
+  --text-primary: #1f3027;
+  --text-secondary: #41584b;
+  --text-muted: #5f7568;
+  --btn-primary-bg: #274033;
+  --btn-primary-hover: #355645;
+  --btn-primary-text: #f3f7f4;
+  --switch-off: rgba(115, 145, 128, 0.45);
+  --switch-on: #2f4d3d;
+  --switch-knob: #f3f7f4;
+  --scroll-thumb: rgba(31, 48, 39, 0.16);
+}
+
+[data-theme="nord"] {
+  --bg-canvas: #242933;
+  --bg-sidebar: #1d222b;
+  --bg-surface: #2c323f;
+  --bg-surface-hover: #343b4a;
+  --bg-input: #222731;
+  --bg-input-focus: #2a303d;
+  --bg-pill: rgba(148, 163, 184, 0.14);
+  --bg-pill-active: #3b4252;
+  --bg-badge: #3b4252;
+  --bg-console: #1f242e;
+  --border-subtle: rgba(216, 222, 233, 0.1);
+  --border-strong: rgba(216, 222, 233, 0.18);
+  --divider: rgba(216, 222, 233, 0.08);
+  --text-primary: #eceff4;
+  --text-secondary: #cbd5e1;
+  --text-muted: #8b98ad;
+  --btn-primary-bg: #88c0d0;
+  --btn-primary-hover: #9bd0df;
+  --btn-primary-text: #1b212a;
+  --switch-off: #434c5e;
+  --switch-on: #88c0d0;
+  --switch-knob: #1d222b;
+  --scroll-thumb: rgba(236, 239, 244, 0.16);
+}
+
+[data-theme="graphite"] {
+  --bg-canvas: #201f23;
+  --bg-sidebar: #19181c;
+  --bg-surface: #29282d;
+  --bg-surface-hover: #323137;
+  --bg-input: #1e1d21;
+  --bg-input-focus: #26252a;
+  --bg-pill: rgba(255, 255, 255, 0.07);
+  --bg-pill-active: #38373e;
+  --bg-badge: #36353c;
+  --bg-console: #1b1a1e;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --divider: rgba(255, 255, 255, 0.07);
+  --text-primary: #f4f4f5;
+  --text-secondary: #d4d4d8;
+  --text-muted: #8f8f99;
+  --btn-primary-bg: #e4e4e7;
+  --btn-primary-hover: #f4f4f5;
+  --btn-primary-text: #18181b;
+  --switch-off: #3f3f46;
+  --switch-on: #e4e4e7;
+  --switch-knob: #18181b;
+  --scroll-thumb: rgba(255, 255, 255, 0.15);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI",
+      "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  .app-drag {
+    -webkit-app-region: drag;
+  }
+
+  .app-no-drag {
+    -webkit-app-region: no-drag;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border-radius: 9999px;
+  }
+}
