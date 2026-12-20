@@ -110,12 +110,12 @@ export function App() {
                   連接您的 Pico Key
                 </h2>
                 <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  插入 RP2040 / RP2350 / ESP32-S2 / ESP32-S3 裝置，程式會自動偵測晶片與可用功能。
+                  插入 RP2040 / RP2350 / ESP32-S2 / ESP32-S3 裝置即可自動偵測。
                 </p>
 
                 {!pcscRunning && (
                   <p className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
-                    系統智慧卡服務目前為待機狀態（不影響 WebCCID 直連）。若插入後未偵測到，請點右上角重新掃描或確認「智慧卡」服務已啟動。
+                    智慧卡服務待機中（不影響 WebCCID 直連）。
                   </p>
                 )}
 

@@ -46,7 +46,7 @@ export const THEMES: ThemePreset[] = [
   },
 ];
 
-const STORAGE_KEY = 'boku_no_key_theme';
+const STORAGE_KEY = 'picokeys_config_gui_theme';
 
 export function loadSavedTheme(): ThemeId {
   try {

@@ -326,7 +326,7 @@ export function HsmPanel({
             <div>
               <h3 className="text-sm font-medium text-[var(--text-primary)]">產生非對稱金鑰對</h3>
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                於指定 Key ID 產生 ECC 或 RSA 金鑰（單次連線內會先驗證 User PIN）。
+                支援 ECC 與 RSA（操作前會先驗證 User PIN）。
               </p>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -432,7 +432,7 @@ export function HsmPanel({
             <div>
               <h3 className="text-sm font-medium text-[var(--text-primary)]">DKEK Share 匯入</h3>
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                匯入 32 位元組（64 Hex）的 DKEK 份額，完成金鑰域初始化後即可進行加密備份與還原。
+                匯入 32 位元組（64 Hex）份額以啟用金鑰備份與還原。
               </p>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-[120px_1fr_auto]">
@@ -471,7 +471,7 @@ export function HsmPanel({
                 金鑰加密備份（Wrap / Unwrap）
               </h3>
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                使用上方輸入的 User PIN 透過 DKEK 匯出或還原私鑰加密 Blob。
+                使用上方 User PIN 透過 DKEK 匯出或還原金鑰 Blob。
               </p>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-[120px_auto_auto]">

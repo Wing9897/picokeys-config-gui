@@ -478,9 +478,9 @@ export function OathPanel({
 
           {showPasswordSection && (
             <div className="space-y-3 border-t border-[var(--divider)] px-5 py-4">
-              <p className="text-[11px] text-[var(--text-muted)]">
-                設定後每次讀取或新增 OATH 帳號均需先輸入密碼驗證（使用 PBKDF2-HMAC-SHA1 1000 次衍生金鑰）。
-              </p>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              設定後每次讀取或新增帳號皆需輸入密碼驗證。
+            </p>
               <div className="flex flex-col gap-2.5 sm:flex-row">
                 <TextInput
                   type="password"
@@ -523,7 +523,7 @@ export function OathPanel({
       {status && status.accounts.length > 0 && (
         <div className="flex items-center justify-between pt-2">
           <span className="text-[11px] text-[var(--text-muted)]">
-            若遺失 OATH 密碼或需清空全部動態口令，可單獨重置 OATH 空間。
+            清空所有動態口令與密碼。
           </span>
           <Button
             variant="ghost"

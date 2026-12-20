@@ -49,23 +49,22 @@ export function PasskeysPanel({ busy, onGetInfo, onHidReset }: PasskeysPanelProp
       <Surface className="mx-auto max-w-lg space-y-4 p-8 text-center">
         <div>
           <p className="text-sm font-semibold text-[var(--text-primary)]">
-            {isPermDenied ? 'Windows 系統已阻擋 FIDO2 HID 存取' : '尚未取得 USB HID FIDO2 存取權'}
+            {isPermDenied ? 'Windows 已阻擋 HID 存取' : '需要權限才能讀取 HID'}
           </p>
           <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
             {isPermDenied
-              ? `已偵測到裝置 ${info?.productName ?? 'FIDO2 Key'} (${info?.vidPid ?? ''})，但 Windows 基於安全政策禁止非系統管理員程式直接存取 FIDO HID (0xF1D0)。`
-              : '你的裝置已支援 FIDO2 / Passkeys（網頁 WebAuthn 登入正常），但本程式在非系統管理員權限下無法直接讀取 HID (MI_00) 通道。'}
+              ? `已偵測到 ${info?.productName ?? 'FIDO2 Key'} (${info?.vidPid ?? ''})，Windows 一般權限無法開啟 FIDO HID。`
+              : '網頁 Passkey 可正常使用；讀取底層 CTAP2 資訊需系統管理員權限。'}
           </p>
         </div>
 
         <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] p-4 text-left text-[11px] leading-relaxed text-[var(--text-secondary)]">
-          <div className="font-semibold text-[var(--text-primary)]">如何查看或管理 Passkey</div>
           <ul className="list-disc space-y-1 pl-4">
             <li>
-              <strong>瀏覽器 Passkey 已可正常使用</strong>：直接點下方「<strong>Windows 安全金鑰設定</strong>」或前往 Chrome「設定 → 密碼與自動填入 → 安全金鑰管理」即可查看、刪除 Passkey 與設定 PIN。
+              <strong>查看 / 刪除 Passkey</strong>：點「Windows 安全金鑰設定」或 Chrome 安全金鑰管理。
             </li>
             <li>
-              <strong>在本程式讀取 CTAP2 資訊</strong>：點擊下方「<strong>以系統管理員重啟</strong>」並允許 Windows UAC 提示即可。
+              <strong>讀取 CTAP2 資訊</strong>：點「以系統管理員重啟」並允許 UAC 提示。
             </li>
           </ul>
         </div>

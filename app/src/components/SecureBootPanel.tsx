@@ -39,13 +39,11 @@ export function SecureBootPanel({
     <div className="space-y-7">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-            RP2350 安全啟動 (Secure Boot)
-          </h2>
+          <h2 className="text-sm font-semibold text-[var(--text-primary)]">RP2350 安全啟動</h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-            僅適用於 RP2350 (Pico 2)，目前平台為{' '}
+            僅支援 RP2350 · 目前平台{' '}
             <span className="font-mono font-medium text-[var(--text-secondary)]">{platform}</span>
-            {!isRp2350 && <span className="text-amber-500"> · 非支援晶片</span>}
+            {!isRp2350 && <span className="text-amber-500"> · 不支援</span>}
           </p>
         </div>
 
@@ -99,7 +97,7 @@ export function SecureBootPanel({
               1. 開啟韌體簽名校驗
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-              不可逆燒斷熔絲，開機強制驗證官方簽名（無法執行未簽名自編譯韌體），OTP 仍可寫入。
+              不可逆熔絲。開機僅允許已簽名韌體，OTP 仍可寫入。
             </p>
             <div className="mt-3.5 flex flex-col gap-2.5 sm:flex-row">
               <TextInput
@@ -127,7 +125,7 @@ export function SecureBootPanel({
           <div className="p-5">
             <h3 className="text-xs font-semibold text-rose-500">2. 永久鎖定硬體 (LOCK)</h3>
             <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-              絕對不可逆。將停用硬體除錯介面並將 OTP 寄存器設為永久唯讀。
+              不可逆。停用硬體除錯介面並將 OTP 設為永久唯讀。
             </p>
             <div className="mt-3.5 flex flex-col gap-2.5 sm:flex-row">
               <TextInput

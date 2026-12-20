@@ -34,7 +34,7 @@ export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverview
     { id: 'openpgp', label: 'OpenPGP Card', channel: ccidChannel },
     { id: 'phy', label: 'Pico Rescue / PHY', channel: ccidChannel },
     { id: 'secureboot', label: 'Secure Boot', channel: ccidChannel },
-    { id: 'audit', label: '安全稽核 / 報告匯出', channel: '本機唯讀' },
+    { id: 'audit', label: '安全稽核', channel: '本機唯讀' },
   ];
 
   return (
@@ -123,7 +123,7 @@ export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverview
 
       {/* Feature Support Matrix Table */}
       <section className="space-y-2.5">
-        <SectionTitle>目前晶片與韌體支援總表</SectionTitle>
+        <SectionTitle>功能支援總表</SectionTitle>
         <Surface className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -172,7 +172,7 @@ export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverview
                         </span>
                       </td>
                       <td className="px-4 py-2.5 text-[11px] text-[var(--text-secondary)]">
-                        {limited ? avail.reason : avail.enabled ? '可點擊開啟管理' : avail.reason}
+                        {limited ? avail.reason : avail.enabled ? '點擊管理' : avail.reason}
                       </td>
                     </tr>
                   );
@@ -185,7 +185,7 @@ export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverview
 
       {/* Hardware & Chip Security Specifications */}
       <section className="space-y-2.5">
-        <SectionTitle>晶片與硬體規格</SectionTitle>
+        <SectionTitle>硬體規格</SectionTitle>
         <Surface className="divide-y divide-[var(--divider)]">
           {specs.map((row) => (
             <div

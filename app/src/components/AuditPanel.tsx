@@ -23,59 +23,56 @@ export function AuditPanel({ info, hsmDetails, secureBoot }: AuditPanelProps) {
     const list: AuditCheck[] = [];
 
     list.push({
-      title: '通訊通道健康度',
+      title: '通訊通道',
       tone: 'success',
-      detail: isWebCcid
-        ? '透過 WebCCID (WinUSB) 直連成功，已繞過 Windows WUDF 驅動相容性風險。'
-        : '透過系統 PC/SC 智慧卡服務連線正常。',
+      detail: isWebCcid ? 'WebCCID (WinUSB) 直連正常。' : 'PC/SC 智慧卡連線正常。',
     });
 
     list.push({
-      title: '韌體版本狀態',
+      title: '韌體版本',
       tone: info.version !== 'N/A' ? 'success' : 'warning',
-      detail: `目前偵測版本：${info.version}（${info.platform}）`,
+      detail: `${info.version}（${info.platform}）`,
     });
 
     if (isRp2350) {
       list.push({
-        title: 'RP2350 Secure Boot',
+        title: 'RP2350 安全啟動',
         tone: secureBoot?.enabled ? 'success' : 'warning',
         detail: !secureBoot || secureBoot.unknown
-          ? '無法確認狀態（韌體可能為舊版盲操作模式）。'
+          ? '狀態未知（舊版韌體或盲操作模式）。'
           : secureBoot.enabled
             ? secureBoot.locked
-              ? '已開啟簽名校驗並永久鎖定硬體。'
-              : '已開啟簽名校驗，尚未執行永久鎖定。'
+              ? '已開啟簽名校驗並永久鎖定。'
+              : '已開啟簽名校驗，尚未鎖定。'
             : '尚未開啟韌體簽名校驗。',
       });
     } else {
       list.push({
-        title: '硬體 Secure Boot',
+        title: '硬體安全啟動',
         tone: 'neutral',
-        detail: `${info.platform} 不支援 RP2350 熔絲型 Secure Boot 一鍵鎖定。`,
+        detail: `${info.platform} 不支援 RP2350 熔絲型一鍵鎖定。`,
       });
     }
 
     if (info.hasHsm && hsmDetails) {
       list.push({
-        title: 'Pico HSM 初始化與 PIN',
+        title: 'HSM 狀態',
         tone:
           !hsmDetails.initialized || hsmDetails.userPin.state === 'blocked'
             ? 'warning'
             : 'success',
         detail: !hsmDetails.initialized
-          ? 'HSM 尚未初始化，請先設定 SO-PIN 與 User PIN。'
+          ? '尚未初始化，請設定 SO-PIN 與 User PIN。'
           : hsmDetails.userPin.state === 'blocked'
-            ? 'User PIN 已被鎖定，請使用 SO-PIN 解鎖。'
-            : `已初始化，共儲存 ${hsmDetails.objects.length} 個金鑰/憑證物件。`,
+            ? 'User PIN 已鎖定，請以 SO-PIN 解鎖。'
+            : `已初始化 · ${hsmDetails.objects.length} 個物件。`,
       });
     }
 
     list.push({
-      title: '私鑰備份安全原則',
+      title: '私鑰保護',
       tone: 'neutral',
-      detail:
-        '硬體安全金鑰（Passkeys / PIV / OpenPGP）不允許匯出私鑰；本頁提供裝置規格與稽核報告的 JSON 備份。',
+      detail: 'Passkeys / PIV / OpenPGP 私鑰不可匯出；本頁僅匯出規格與稽核 JSON。',
     });
 
     return list;
@@ -84,7 +81,7 @@ export function AuditPanel({ info, hsmDetails, secureBoot }: AuditPanelProps) {
   const handleExportJson = () => {
     const report = {
       exportedAt: new Date().toISOString(),
-      tool: 'boku_no_key v0.2.0',
+      tool: 'picokeys-config-gui v0.2.0',
       device: info,
       secureBoot,
       hsmSummary: hsmDetails
@@ -104,7 +101,7 @@ export function AuditPanel({ info, hsmDetails, secureBoot }: AuditPanelProps) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `boku_no_key_audit_${info.serial ?? info.platform}.json`;
+    a.download = `picokeys_audit_${info.serial ?? info.platform}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -115,16 +112,16 @@ export function AuditPanel({ info, hsmDetails, secureBoot }: AuditPanelProps) {
         <div>
           <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <ShieldCheck className="h-4 w-4 text-emerald-500" />
-            安全稽核、Attestation 與報告備份
+            安全稽核與備份報告
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-            針對目前連線裝置執行唯讀健康檢查，並可匯出 JSON 稽核與規格備份。
+            唯讀健康檢查，可匯出 JSON 報告。
           </p>
         </div>
 
         <Button size="sm" onClick={handleExportJson}>
           <Download className="h-3.5 w-3.5" />
-          匯出 JSON 報告
+          匯出 JSON
         </Button>
       </div>
 

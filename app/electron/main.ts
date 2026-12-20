@@ -314,32 +314,43 @@ if (!gotLock) {
     if (process.platform !== 'win32') {
       return false;
     }
+
+    const portableExe = process.env.PORTABLE_EXECUTABLE_FILE;
+    const targetExe = portableExe || process.execPath;
     const quotePs = (s: string) => `'${s.replace(/'/g, "''")}'`;
-    const filePath = quotePs(process.execPath);
-    const extraArgs = process.defaultApp && process.argv.length >= 2
-      ? [resolve(process.argv[1])]
-      : [];
+    const extraArgs =
+      !portableExe && process.defaultApp && process.argv.length >= 2
+        ? [resolve(process.argv[1])]
+        : [];
     const argList = extraArgs.length
       ? ` -ArgumentList ${extraArgs.map(quotePs).join(',')}`
       : '';
-    const workDir = quotePs(process.cwd());
-    const cmd = `Start-Sleep -Milliseconds 400; Start-Process -FilePath ${filePath}${argList} -WorkingDirectory ${workDir} -Verb RunAs`;
+    const workDir = portableExe
+      ? quotePs(process.env.PORTABLE_EXECUTABLE_DIR || process.cwd())
+      : quotePs(process.cwd());
 
-    try {
-      const child = spawn('powershell.exe', ['-NoProfile', '-WindowStyle', 'Hidden', '-Command', cmd], {
-        detached: true,
+    // Run synchronously so Windows shows the UAC prompt immediately while the app is still alive.
+    // Release the single-instance lock beforehand so the elevated instance doesn't exit immediately.
+    const psCommand = `try { Start-Process -FilePath ${quotePs(targetExe)}${argList} -WorkingDirectory ${workDir} -Verb RunAs -ErrorAction Stop; exit 0 } catch { exit 1 }`;
+
+    app.releaseSingleInstanceLock();
+    const ok = await new Promise<boolean>((resolvePromise) => {
+      const child = spawn('powershell.exe', ['-NoProfile', '-Command', psCommand], {
         stdio: 'ignore',
-        windowsHide: true,
       });
-      child.unref();
+      child.on('error', () => resolvePromise(false));
+      child.on('exit', (code) => resolvePromise(code === 0));
+    });
+
+    if (ok) {
       coreClient.dispose();
-      app.releaseSingleInstanceLock();
       app.quit();
       return true;
-    } catch (err) {
-      console.error('[relaunchAsAdmin] failed:', err);
-      return false;
     }
+
+    // User cancelled UAC or launch failed — keep the current window alive
+    app.requestSingleInstanceLock();
+    return false;
   });
 
   app.whenReady().then(() => {

@@ -192,8 +192,7 @@ export function PivPanel({
                   Management Key 驗證、產生金鑰與匯入憑證
                 </h3>
                 <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                  支援 3DES (48 Hex) / AES-128 (32 Hex) / AES-256 (64 Hex) 相互驗證（slot 9B），預設
-                  YubiKey/Pico 為 <span className="font-mono">01020304...08</span>。
+                  支援 3DES (48 Hex) / AES-128 / AES-256 相互驗證，預設 <span className="font-mono">01020304...08</span>。
                 </p>
               </div>
               <div className="flex flex-col gap-2.5 sm:flex-row">

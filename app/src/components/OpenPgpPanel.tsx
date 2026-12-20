@@ -207,7 +207,7 @@ export function OpenPgpPanel({
                   Admin 操作（PW3）：產生金鑰與更新持卡人資訊
                 </h3>
                 <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                  單次連線內會先驗證 Admin PIN (PW3)，再執行金鑰產生或資訊寫入。
+                  執行前會先驗證 Admin PIN (PW3)。
                 </p>
               </div>
               <TextInput

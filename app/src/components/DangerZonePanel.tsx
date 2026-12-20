@@ -41,9 +41,9 @@ export function DangerZonePanel({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-sm font-semibold text-rose-500">Pico FIDO 恢復出廠設定</h2>
+        <h2 className="text-sm font-semibold text-rose-500">FIDO 出廠重置</h2>
         <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-          將永久抹除 FIDO2 / Passkeys、U2F、OpenPGP / PIV 私鑰與憑證，以及 OATH 動態口令種子。
+          永久抹除 Passkeys、U2F、OpenPGP / PIV 金鑰與 OATH 種子。
         </p>
       </div>
 
@@ -51,12 +51,11 @@ export function DangerZonePanel({
         <div className="space-y-2 p-5 text-xs text-[var(--text-secondary)]">
           <div className="font-semibold text-[var(--text-primary)]">操作步驟</div>
           <ol className="list-decimal space-y-1.5 pl-4 leading-relaxed">
-            <li>先重新插拔裝置，確保上電時間在 10 秒以內。</li>
+            <li>重插裝置，於通電 10 秒內執行。</li>
             <li>
-              在下方輸入 <span className="font-mono font-semibold text-rose-500">RESET</span>{' '}
-              並點擊執行。
+              輸入 <span className="font-mono font-semibold text-rose-500">RESET</span> 後點擊執行。
             </li>
-            <li>系統會自動建立全新 PC/SC 連線；見 LED 閃爍時按下裝置實體確認鍵。</li>
+            <li>LED 閃爍時按下裝置實體確認鍵。</li>
           </ol>
         </div>
 
