@@ -49,54 +49,43 @@ export function PasskeysPanel({ busy, onGetInfo, onHidReset }: PasskeysPanelProp
       <Surface className="mx-auto max-w-lg space-y-4 p-8 text-center">
         <div>
           <p className="text-sm font-semibold text-[var(--text-primary)]">
-            {isPermDenied ? 'Windows 系統已阻擋 FIDO2 HID 存取' : '未偵測到 USB HID FIDO2 介面'}
+            {isPermDenied ? 'Windows 系統已阻擋 FIDO2 HID 存取' : '尚未取得 USB HID FIDO2 存取權'}
           </p>
           <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
             {isPermDenied
               ? `已偵測到裝置 ${info?.productName ?? 'FIDO2 Key'} (${info?.vidPid ?? ''})，但 Windows 基於安全政策禁止非系統管理員程式直接存取 FIDO HID (0xF1D0)。`
-              : 'Passkeys / CTAP2 管理透過裝置的 HID (MI_00) 通道通訊。'}
+              : '你的裝置已支援 FIDO2 / Passkeys（網頁 WebAuthn 登入正常），但本程式在非系統管理員權限下無法直接讀取 HID (MI_00) 通道。'}
           </p>
         </div>
 
-        {isPermDenied && (
-          <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] p-4 text-left text-[11px] leading-relaxed text-[var(--text-secondary)]">
-            <div className="font-semibold text-[var(--text-primary)]">解決方式</div>
-            <ul className="list-disc space-y-1 pl-4">
-              <li>
-                <strong>瀏覽器 Passkey 不受影響</strong>：Chrome / Edge 透過系統 WebAuthn 服務直接可用，亦可至瀏覽器「設定 → 密碼與自動填入 → 安全金鑰管理」刪除或管理 Passkey。
-              </li>
-              <li>
-                <strong>若要在本程式讀取 CTAP2 資訊</strong>：請關閉視窗後，以「<strong>系統管理員身分</strong>」開啟終端機再執行 <code className="font-mono">npm run start</code>。
-              </li>
-            </ul>
-          </div>
-        )}
+        <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] p-4 text-left text-[11px] leading-relaxed text-[var(--text-secondary)]">
+          <div className="font-semibold text-[var(--text-primary)]">如何查看或管理 Passkey</div>
+          <ul className="list-disc space-y-1 pl-4">
+            <li>
+              <strong>瀏覽器 Passkey 已可正常使用</strong>：直接點下方「<strong>Windows 安全金鑰設定</strong>」或前往 Chrome「設定 → 密碼與自動填入 → 安全金鑰管理」即可查看、刪除 Passkey 與設定 PIN。
+            </li>
+            <li>
+              <strong>在本程式讀取 CTAP2 資訊</strong>：點擊下方「<strong>以系統管理員重啟</strong>」並允許 Windows UAC 提示即可。
+            </li>
+          </ul>
+        </div>
 
         <div className="flex flex-wrap items-center justify-center gap-2">
-          {isPermDenied && (
-            <>
-              <Button size="sm" onClick={handleRelaunchAsAdmin}>
-                <ShieldAlert className="h-3.5 w-3.5" />
-                以系統管理員重啟
-              </Button>
-              <Button variant="secondary" size="sm" onClick={handleOpenWinSettings}>
-                <ExternalLink className="h-3.5 w-3.5" />
-                Windows 安全金鑰設定
-              </Button>
-              <CopyButton
-                text="chrome://settings/securityKeys"
-                label="複製 Chrome 網址"
-                copiedLabel="已複製網址"
-                variant="secondary"
-              />
-            </>
-          )}
-          <Button
-            variant={isPermDenied ? 'ghost' : 'primary'}
-            size="sm"
-            onClick={load}
-            disabled={loading || busy}
-          >
+          <Button size="sm" onClick={handleRelaunchAsAdmin}>
+            <ShieldAlert className="h-3.5 w-3.5" />
+            以系統管理員重啟
+          </Button>
+          <Button variant="secondary" size="sm" onClick={handleOpenWinSettings}>
+            <ExternalLink className="h-3.5 w-3.5" />
+            Windows 安全金鑰設定
+          </Button>
+          <CopyButton
+            text="chrome://settings/securityKeys"
+            label="複製 Chrome 網址"
+            copiedLabel="已複製網址"
+            variant="secondary"
+          />
+          <Button variant="ghost" size="sm" onClick={load} disabled={loading || busy}>
             重新偵測
           </Button>
         </div>

@@ -118,14 +118,22 @@ export function getFeatureAvailability(
     case 'audit':
       return { enabled: true };
     case 'passkeys':
-      return info.hasFidoHid
-        ? { enabled: true }
-        : {
-            enabled: false,
-            shortTag: '需 HID',
-            reason:
-              '未取得 USB HID (FIDO2) 介面存取權（Windows 非系統管理員可能受限；也可於瀏覽器安全金鑰設定管理）',
-          };
+      if (info.hasFidoHid) {
+        return { enabled: true };
+      }
+      if (info.hasFido) {
+        return {
+          enabled: true,
+          shortTag: '需權限',
+          reason:
+            '已偵測到 FIDO 裝置，但尚未取得 USB HID (0xF1D0) 直接存取權；點擊進入查看解決方式或開啟系統安全金鑰設定',
+        };
+      }
+      return {
+        enabled: false,
+        shortTag: '無 FIDO',
+        reason: '目前韌體未包含 FIDO2 / Passkeys 模組',
+      };
     case 'oath':
       return info.hasOath
         ? { enabled: true }
