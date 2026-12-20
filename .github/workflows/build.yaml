@@ -3,6 +3,7 @@ name: Build and Release
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   release:
     types: [published]
@@ -56,25 +57,39 @@ jobs:
           npm run build
 
       - name: Package Electron application
-        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
         working-directory: app
         run: npx electron-builder --publish never
 
       - name: Upload Build Artifacts
-        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: boku-no-key-${{ matrix.os }}
+          name: picokeys-config-gui-${{ matrix.os }}
           path: |
             app/release/*.exe
             app/release/*.dmg
             app/release/*.AppImage
           if-no-files-found: warn
 
-      - name: Attach Assets to GitHub Release
-        if: github.event_name == 'release'
+      - name: Publish Assets to Version Release
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          generate_release_notes: true
+          files: |
+            app/release/*.exe
+            app/release/*.dmg
+            app/release/*.AppImage
+
+      - name: Publish Assets to Latest Rolling Release
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest Build
+          prerelease: true
+          make_latest: "false"
           files: |
             app/release/*.exe
             app/release/*.dmg
