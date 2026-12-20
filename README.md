@@ -48,7 +48,7 @@ picokeys-config-gui/
 
 ## 畫面預覽
 
-> 待補充最新介面截圖（可將截圖放入 `docs/screenshots/` 後於此區塊引用）。
+![PicoKeys Config GUI 主介面](docs/screenshots/home.png)
 
 ## 開發與建置
 
