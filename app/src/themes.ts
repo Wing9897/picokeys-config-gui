@@ -55,7 +55,7 @@ export function loadSavedTheme(): ThemeId {
   } catch {
     // ignore
   }
-  return 'slate';
+  return 'nord';
 }
 
 export function saveTheme(id: ThemeId) {
