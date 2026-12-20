@@ -483,6 +483,19 @@ fn handle_action(action: RpcAction) -> (Result<Value>, Vec<ApduLogEntry>) {
             fido_hid::fido_hid_reset().map(|_| json!({ "reset": true })),
             Vec::new(),
         ),
+        RpcAction::FidoHidListCredentials { pin } => (
+            fido_hid::list_credentials(&pin)
+                .and_then(|v| serde_json::to_value(v).map_err(Into::into)),
+            Vec::new(),
+        ),
+        RpcAction::FidoHidDeleteCredential {
+            pin,
+            credential_id_hex,
+        } => (
+            fido_hid::delete_credential(&pin, &credential_id_hex)
+                .map(|_| json!({ "deleted": true })),
+            Vec::new(),
+        ),
     }
 }
 

@@ -1,7 +1,7 @@
 import { RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import type { PivInfo } from '../types';
-import { Button, SectionTitle, SelectInput, StatusDot, Surface, TextArea, TextInput } from './ui';
+import { Button, HelpTip, SectionTitle, SelectInput, StatusDot, Surface, TextArea, TextInput } from './ui';
 
 interface PivPanelProps {
   hasPiv: boolean;
@@ -64,7 +64,10 @@ export function PivPanel({
     <div className="space-y-7">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">PIV Smart Card</h2>
+          <h2 className="flex items-center text-sm font-semibold text-[var(--text-primary)]">
+            PIV Smart Card
+            <HelpTip text="美國聯邦標準智慧卡介面，常搭配 SSH、VPN 或 Windows 憑證登入使用。" />
+          </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             管理 PIV 憑證槽位（9A / 9C / 9D / 9E）、Management Key 與 PIN 驗證狀態
           </p>
@@ -99,14 +102,20 @@ export function PivPanel({
                 </div>
               </div>
               <div className="p-4">
-                <div className="text-[11px] text-[var(--text-muted)]">CHUID 物件</div>
+                <div className="flex items-center text-[11px] text-[var(--text-muted)]">
+                  CHUID 物件
+                  <HelpTip text="Card Holder Unique Identifier：卡片持有人唯一識別資料，供系統辨識此張智慧卡。" />
+                </div>
                 <div className="mt-1.5 flex items-center gap-2 text-xs text-[var(--text-primary)]">
                   <StatusDot tone={info.chuidPresent ? 'success' : 'neutral'} />
                   {info.chuidPresent ? '存在' : '未寫入'}
                 </div>
               </div>
               <div className="p-4">
-                <div className="text-[11px] text-[var(--text-muted)]">CCC 物件</div>
+                <div className="flex items-center text-[11px] text-[var(--text-muted)]">
+                  CCC 物件
+                  <HelpTip text="Card Capability Container：描述這張 PIV 卡片支援的格式與能力。" />
+                </div>
                 <div className="mt-1.5 flex items-center gap-2 text-xs text-[var(--text-primary)]">
                   <StatusDot tone={info.cccPresent ? 'success' : 'neutral'} />
                   {info.cccPresent ? '存在' : '未寫入'}

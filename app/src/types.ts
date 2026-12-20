@@ -238,6 +238,21 @@ export interface FidoHidInfo {
   pinRetries?: number | null;
 }
 
+export interface PasskeyItem {
+  rpId: string;
+  rpName?: string | null;
+  userName?: string | null;
+  userDisplayName?: string | null;
+  userIdHex?: string | null;
+  credentialIdHex: string;
+}
+
+export interface PasskeyListResult {
+  existingCount: number;
+  remainingCount: number;
+  credentials: PasskeyItem[];
+}
+
 export interface BokuNoKeyApi {
   ping: () => Promise<RpcResult<{ status: string; coreVersion: string }>>;
   listDevices: () => Promise<RpcResult<ListDevicesResult>>;
@@ -353,6 +368,11 @@ export interface BokuNoKeyApi {
   ) => Promise<RpcResult<{ updated: boolean }>>;
   fidoHidGetInfo: () => Promise<RpcResult<FidoHidInfo>>;
   fidoHidReset: () => Promise<RpcResult<{ reset: boolean }>>;
+  fidoHidListCredentials: (pin: string) => Promise<RpcResult<PasskeyListResult>>;
+  fidoHidDeleteCredential: (
+    pin: string,
+    credentialIdHex: string,
+  ) => Promise<RpcResult<{ deleted: boolean }>>;
   setTitleBarTheme?: (color: string, symbolColor: string) => Promise<boolean>;
   openSecurityKeySettings?: () => Promise<boolean>;
   relaunchAsAdmin?: () => Promise<boolean>;

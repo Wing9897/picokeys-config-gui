@@ -139,6 +139,8 @@ export function App() {
                     busy={busy}
                     onGetInfo={actions.fidoHidGetInfo}
                     onHidReset={actions.fidoHidReset}
+                    onListCredentials={actions.fidoHidListCredentials}
+                    onDeleteCredential={actions.fidoHidDeleteCredential}
                   />
                 )}
                 {activeTab === 'oath' && selectedReader && (

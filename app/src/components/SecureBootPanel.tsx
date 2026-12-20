@@ -1,7 +1,7 @@
 import { RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import type { SecureBootStatus } from '../types';
-import { Button, StatusDot, Surface, TextInput } from './ui';
+import { Button, HelpTip, StatusDot, Surface, TextInput } from './ui';
 
 interface SecureBootPanelProps {
   platform: string;
@@ -39,7 +39,10 @@ export function SecureBootPanel({
     <div className="space-y-7">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">RP2350 安全啟動</h2>
+          <h2 className="flex items-center text-sm font-semibold text-[var(--text-primary)]">
+            RP2350 安全啟動
+            <HelpTip text="透過晶片內建硬體熔絲強制驗證韌體數位簽名，防止裝置被植入惡意韌體（僅 RP2350 支援一鍵操作）。" />
+          </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             僅支援 RP2350 · 目前平台{' '}
             <span className="font-mono font-medium text-[var(--text-secondary)]">{platform}</span>
@@ -70,7 +73,10 @@ export function SecureBootPanel({
           </div>
         </div>
         <div className="p-4">
-          <div className="text-[11px] text-[var(--text-muted)]">硬體 OTP 鎖定</div>
+          <div className="flex items-center text-[11px] text-[var(--text-muted)]">
+            硬體 OTP 鎖定
+            <HelpTip text="One-Time Programmable（單次可程式化記憶體）。一旦永久鎖定，無法再透過除錯介面讀取金鑰或改寫設定。" />
+          </div>
           <div className="mt-1.5 flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
             <StatusDot
               tone={

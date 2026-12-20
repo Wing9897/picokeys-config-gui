@@ -1,7 +1,7 @@
 import { Check, ChevronDown, ChevronRight, Copy, Lock, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { OathPutAccountParams, OathStatus } from '../types';
-import { Button, SectionTitle, SelectInput, Surface, Switch, TextInput } from './ui';
+import { Button, HelpTip, SectionTitle, SelectInput, Surface, Switch, TextInput } from './ui';
 
 function getTotpRemaining(period = 30): number {
   const nowSec = Math.floor(Date.now() / 1000);
@@ -168,8 +168,9 @@ export function OathPanel({
     <div className="space-y-7">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+          <h2 className="flex items-center text-sm font-semibold text-[var(--text-primary)]">
             OATH 動態口令驗證器
+            <HelpTip text="把 2FA 驗證碼（TOTP / HOTP）存在硬體金鑰裡，需要時才計算，不怕手機遺失或備份外洩。" />
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             YKOATH v{status?.version ?? '—'} · 剩餘{' '}
@@ -465,6 +466,7 @@ export function OathPanel({
               <span className="text-xs font-medium text-[var(--text-primary)]">
                 OATH 密碼保護
               </span>
+              <HelpTip text="加上密碼後，別人即使撿到你的金鑰，也無法讀取或新增你的 2FA 驗證碼。" />
               <span className="text-[11px] text-[var(--text-muted)]">
                 {status.saltHex ? '可設定或移除存取密碼' : '此韌體不支援密碼保護'}
               </span>

@@ -1,7 +1,7 @@
 import { RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import type { OpenPgpInfo } from '../types';
-import { Button, SectionTitle, SelectInput, StatusDot, Surface, TextArea, TextInput } from './ui';
+import { Button, HelpTip, SectionTitle, SelectInput, StatusDot, Surface, TextArea, TextInput } from './ui';
 
 interface OpenPgpPanelProps {
   hasOpenpgp: boolean;
@@ -58,7 +58,10 @@ export function OpenPgpPanel({
     <div className="space-y-7">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">OpenPGP Card</h2>
+          <h2 className="flex items-center text-sm font-semibold text-[var(--text-primary)]">
+            OpenPGP Card
+            <HelpTip text="相容 GnuPG 的智慧卡介面，可將私鑰鎖在硬體中用於 Git 簽名、檔案簽章與郵件加密。" />
+          </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             檢視 OpenPGP 持卡人資訊、金鑰指紋槽位與 PW1 / PW3 管理
           </p>
@@ -88,7 +91,10 @@ export function OpenPgpPanel({
           <div className="space-y-6">
             <Surface className="grid grid-cols-3 divide-x divide-[var(--divider)]">
               <div className="p-4">
-                <div className="text-[11px] text-[var(--text-muted)]">PW1 (User) 剩餘</div>
+                <div className="flex items-center text-[11px] text-[var(--text-muted)]">
+                  PW1 (User) 剩餘
+                  <HelpTip text="一般使用密碼，執行簽章、解密或 SSH 驗證時輸入。" />
+                </div>
                 <div className="mt-1.5 font-mono text-xs font-semibold text-[var(--text-primary)]">
                   {info.pw1Retries != null ? `${info.pw1Retries} 次` : '—'}
                 </div>
@@ -100,7 +106,10 @@ export function OpenPgpPanel({
                 </div>
               </div>
               <div className="p-4">
-                <div className="text-[11px] text-[var(--text-muted)]">PW3 (Admin) 剩餘</div>
+                <div className="flex items-center text-[11px] text-[var(--text-muted)]">
+                  PW3 (Admin) 剩餘
+                  <HelpTip text="管理者密碼（至少 8 碼），用於產生／匯入金鑰與修改持卡人資料。" />
+                </div>
                 <div className="mt-1.5 font-mono text-xs font-semibold text-[var(--text-primary)]">
                   {info.pw3Retries != null ? `${info.pw3Retries} 次` : '—'}
                 </div>

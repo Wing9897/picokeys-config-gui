@@ -51,6 +51,8 @@ const ALLOWED_METHODS = new Set([
   'openPgpUpdateMetadata',
   'fidoHidGetInfo',
   'fidoHidReset',
+  'fidoHidListCredentials',
+  'fidoHidDeleteCredential',
 ]);
 
 class RustCoreClient {

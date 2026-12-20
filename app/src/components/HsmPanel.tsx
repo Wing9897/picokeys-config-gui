@@ -4,6 +4,7 @@ import type { HsmDetails, HsmInitializeParams, PinStatus } from '../types';
 import {
   Button,
   CopyButton,
+  HelpTip,
   SectionTitle,
   SelectInput,
   StatusDot,
@@ -217,21 +218,30 @@ export function HsmPanel({
               </div>
             </div>
             <div className="p-4">
-              <div className="text-[11px] text-[var(--text-muted)]">User PIN</div>
+              <div className="flex items-center text-[11px] text-[var(--text-muted)]">
+                User PIN
+                <HelpTip text="日常使用 HSM 私鑰（簽章／解密／管理物件）時需要的密碼。" />
+              </div>
               <div className="mt-1.5 flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
                 <StatusDot tone={userPinInfo.tone} />
                 {userPinInfo.label}
               </div>
             </div>
             <div className="p-4">
-              <div className="text-[11px] text-[var(--text-muted)]">SO-PIN</div>
+              <div className="flex items-center text-[11px] text-[var(--text-muted)]">
+                SO-PIN
+                <HelpTip text="管理者密碼（16 位十六進位），只在 User PIN 鎖定解鎖或重新初始化 HSM 時使用。" />
+              </div>
               <div className="mt-1.5 flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
                 <StatusDot tone={soPinInfo.tone} />
                 {soPinInfo.label}
               </div>
             </div>
             <div className="p-4">
-              <div className="text-[11px] text-[var(--text-muted)]">DKEK (Domain 0)</div>
+              <div className="flex items-center text-[11px] text-[var(--text-muted)]">
+                DKEK (Domain 0)
+                <HelpTip text="裝置金鑰加密金鑰（Device Key Encryption Key），用於安全備份與還原 HSM 內的私鑰。" />
+              </div>
               <div className="mt-1.5 font-mono text-xs font-semibold tabular-nums text-[var(--text-primary)]">
                 {details.dkek.available
                   ? `${details.dkek.totalShares - details.dkek.missingShares}/${details.dkek.totalShares}`

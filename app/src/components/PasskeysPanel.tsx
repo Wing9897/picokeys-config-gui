@@ -1,17 +1,29 @@
-import { ExternalLink, RefreshCw, ShieldAlert } from 'lucide-react';
+import { ExternalLink, KeyRound, RefreshCw, ShieldAlert, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import type { FidoHidInfo } from '../types';
-import { Button, CopyButton, SectionTitle, StatusDot, Surface } from './ui';
+import type { FidoHidInfo, PasskeyListResult } from '../types';
+import { Button, CopyButton, HelpTip, SectionTitle, StatusDot, Surface, TextInput } from './ui';
 
 interface PasskeysPanelProps {
   busy: boolean;
   onGetInfo: () => Promise<FidoHidInfo | null>;
   onHidReset: () => Promise<boolean>;
+  onListCredentials: (pin: string) => Promise<PasskeyListResult | null>;
+  onDeleteCredential: (pin: string, credentialIdHex: string) => Promise<boolean>;
 }
 
-export function PasskeysPanel({ busy, onGetInfo, onHidReset }: PasskeysPanelProps) {
+export function PasskeysPanel({
+  busy,
+  onGetInfo,
+  onHidReset,
+  onListCredentials,
+  onDeleteCredential,
+}: PasskeysPanelProps) {
   const [info, setInfo] = useState<FidoHidInfo | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const [pin, setPin] = useState('');
+  const [credsResult, setCredsResult] = useState<PasskeyListResult | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const handleOpenWinSettings = () => {
     window.bokuNoKey?.openSecurityKeySettings?.().catch(() => {});
@@ -93,20 +105,53 @@ export function PasskeysPanel({ busy, onGetInfo, onHidReset }: PasskeysPanelProp
   }
 
   const optionsList = [
-    { label: 'Resident Key / Passkeys (rk)', value: info.optionRk },
-    { label: 'User Presence (up)', value: info.optionUp },
-    { label: 'User Verification (uv)', value: info.optionUv },
-    { label: 'FIDO2 PIN 已設定 (clientPin)', value: info.optionClientPin },
-    { label: 'Credential Management (credMgmt)', value: info.optionCredMgmt },
-    { label: '強制使用者驗證 (alwaysUv)', value: info.optionAlwaysUv },
+    {
+      label: 'Resident Key / Passkeys (rk)',
+      value: info.optionRk,
+      help: '可把網站登入憑證（Passkey）直接存在金鑰硬體裡，免輸入帳號密碼即可登入。',
+    },
+    {
+      label: 'User Presence (up)',
+      value: info.optionUp,
+      help: '每次登入或簽章時要求真人操作（例如輕觸裝置按鍵），防止背景程式偷用。',
+    },
+    {
+      label: 'User Verification (uv)',
+      value: info.optionUv,
+      help: '支援裝置端驗證使用者本人（例如 FIDO2 PIN 或生物辨識）。',
+    },
+    {
+      label: 'FIDO2 PIN 已設定 (clientPin)',
+      value: info.optionClientPin,
+      help: '金鑰是否已設定保護 PIN。管理 Passkey 與多數網站登入前都需要這個 PIN。',
+    },
+    {
+      label: 'Credential Management (credMgmt)',
+      value: info.optionCredMgmt,
+      help: '允許透過 PIN 逐筆列出與刪除儲存在金鑰內的網站 Passkey。',
+    },
+    {
+      label: '強制使用者驗證 (alwaysUv)',
+      value: info.optionAlwaysUv,
+      help: '開啟後，所有網站登入都會強制要求驗證 PIN。',
+    },
   ];
+
+  const handleLoadCreds = async () => {
+    const res = await onListCredentials(pin);
+    if (res) {
+      setCredsResult(res);
+      setConfirmDeleteId(null);
+    }
+  };
 
   return (
     <div className="space-y-7">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+          <h2 className="flex items-center text-sm font-semibold text-[var(--text-primary)]">
             FIDO2 / Passkeys (USB HID)
+            <HelpTip text="透過 USB HID 直接與安全金鑰溝通，讀取通行金鑰（Passkey）容量、PIN 狀態與網站登入資料。" />
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             {info.productName} · <span className="font-mono">{info.vidPid}</span>
@@ -122,13 +167,19 @@ export function PasskeysPanel({ busy, onGetInfo, onHidReset }: PasskeysPanelProp
       {/* Key metrics */}
       <Surface className="grid grid-cols-2 divide-x divide-[var(--divider)] sm:grid-cols-3">
         <div className="p-4">
-          <div className="text-[11px] text-[var(--text-muted)]">剩餘 Passkey 容量</div>
+          <div className="flex items-center text-[11px] text-[var(--text-muted)]">
+            剩餘 Passkey 容量
+            <HelpTip text="硬體空間還可新增幾組網站的 Passkey（一般可存 25～100 組不等）。" />
+          </div>
           <div className="mt-1.5 font-mono text-sm font-semibold tabular-nums text-[var(--text-primary)]">
             {info.remainingDiscoverableCreds != null ? `${info.remainingDiscoverableCreds} 組` : '—'}
           </div>
         </div>
         <div className="p-4">
-          <div className="text-[11px] text-[var(--text-muted)]">FIDO2 PIN 狀態</div>
+          <div className="flex items-center text-[11px] text-[var(--text-muted)]">
+            FIDO2 PIN 狀態
+            <HelpTip text="金鑰本身的保護密碼。連續輸錯 8 次會被鎖定，鎖定後需重置整個金鑰。" />
+          </div>
           <div className="mt-1.5 flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
             <StatusDot tone={info.optionClientPin ? 'success' : 'warning'} />
             {info.optionClientPin
@@ -139,37 +190,168 @@ export function PasskeysPanel({ busy, onGetInfo, onHidReset }: PasskeysPanelProp
           </div>
         </div>
         <div className="p-4">
-          <div className="text-[11px] text-[var(--text-muted)]">支援協議版本</div>
+          <div className="flex items-center text-[11px] text-[var(--text-muted)]">
+            支援協議版本
+            <HelpTip text="U2F_V2 為舊版兩步驟驗證；FIDO_2_0 / FIDO_2_1 支援新版 Passkey 無密碼登入。" />
+          </div>
           <div className="mt-1.5 truncate font-mono text-xs font-medium text-[var(--text-primary)]">
             {info.versions.length > 0 ? info.versions.join(', ') : '—'}
           </div>
         </div>
       </Surface>
 
+      {/* Discoverable Credentials / Website Passkeys Manager */}
+      <section className="space-y-2.5">
+        <SectionTitle>
+          <span className="inline-flex items-center">
+            已儲存的 Passkeys（網站清單）
+            <HelpTip text="輸入 FIDO2 PIN 即可列出這把金鑰內保存了哪些網站（如 webauthn.io、Google、GitHub）的 Passkey，並可單筆刪除。" />
+          </span>
+        </SectionTitle>
+        <Surface className="space-y-4 p-5">
+          {!info.optionClientPin ? (
+            <p className="text-xs text-[var(--text-muted)]">
+              尚未設定 FIDO2 PIN，無法讀取 Passkey 清單。請先在瀏覽器或「Windows 安全金鑰設定」中建立 PIN。
+            </p>
+          ) : (
+            <>
+              <div className="flex flex-col gap-2.5 sm:flex-row">
+                <TextInput
+                  type="password"
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value)}
+                  placeholder="輸入 FIDO2 PIN 以讀取 Passkey 清單"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && pin && !busy) {
+                      handleLoadCreds();
+                    }
+                  }}
+                />
+                <Button disabled={busy || !pin} onClick={handleLoadCreds}>
+                  讀取清單
+                </Button>
+              </div>
+
+              {credsResult && (
+                <div className="space-y-2.5">
+                  <div className="text-[11px] text-[var(--text-muted)]">
+                    已存 <span className="font-mono text-[var(--text-primary)]">{credsResult.existingCount}</span> 組 · 剩餘{' '}
+                    <span className="font-mono text-[var(--text-primary)]">{credsResult.remainingCount}</span> 組空間
+                  </div>
+                  {credsResult.credentials.length === 0 ? (
+                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] py-6 text-center text-xs text-[var(--text-muted)]">
+                      目前金鑰內沒有儲存任何 Discoverable Passkey。
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-[var(--divider)] overflow-hidden rounded-xl border border-[var(--border-subtle)]">
+                      {credsResult.credentials.map((cred) => {
+                        const isConfirming = confirmDeleteId === cred.credentialIdHex;
+                        return (
+                          <div
+                            key={cred.credentialIdHex}
+                            className="flex items-center justify-between gap-3 px-4 py-3 text-xs hover:bg-[var(--bg-surface-hover)]"
+                          >
+                            <div className="flex min-w-0 items-center gap-3">
+                              <KeyRound className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
+                              <div className="min-w-0">
+                                <div className="truncate font-semibold text-[var(--text-primary)]">
+                                  {cred.rpId}
+                                  {cred.rpName && cred.rpName !== cred.rpId ? ` · ${cred.rpName}` : ''}
+                                </div>
+                                <div className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
+                                  {cred.userDisplayName ?? cred.userName ?? cred.userIdHex ?? '未知帳號'}
+                                </div>
+                              </div>
+                            </div>
+
+                            {isConfirming ? (
+                              <div className="flex shrink-0 items-center gap-1.5">
+                                <Button
+                                  variant="danger"
+                                  size="sm"
+                                  disabled={busy}
+                                  onClick={async () => {
+                                    if (await onDeleteCredential(pin, cred.credentialIdHex)) {
+                                      setConfirmDeleteId(null);
+                                      await handleLoadCreds();
+                                    }
+                                  }}
+                                >
+                                  確認刪除
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  disabled={busy}
+                                  onClick={() => setConfirmDeleteId(null)}
+                                >
+                                  取消
+                                </Button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                title="刪除此 Passkey"
+                                onClick={() => setConfirmDeleteId(cred.credentialIdHex)}
+                                className="rounded-md p-1.5 text-[var(--text-muted)] transition hover:bg-rose-500/10 hover:text-rose-500 disabled:opacity-40"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </Surface>
+      </section>
+
       {/* Details */}
       <section className="space-y-2.5">
-        <SectionTitle>CTAP2 裝置資訊</SectionTitle>
+        <SectionTitle>
+          <span className="inline-flex items-center">
+            CTAP2 裝置資訊
+            <HelpTip text="CTAP2 是電腦與安全金鑰溝通的底層標準協定，這裡顯示硬體回報的規格。" />
+          </span>
+        </SectionTitle>
         <Surface className="divide-y divide-[var(--divider)]">
           <div className="flex items-center justify-between px-5 py-3 text-xs">
-            <span className="text-[var(--text-muted)]">AAGUID</span>
+            <span className="inline-flex items-center text-[var(--text-muted)]">
+              AAGUID
+              <HelpTip text="金鑰型號的唯一識別碼（類似身分證型號），網站用來判斷你用的是哪一款硬體金鑰。" />
+            </span>
             <span className="font-mono text-[11px] text-[var(--text-primary)]">
               {info.aaguid ?? '—'}
             </span>
           </div>
           <div className="flex items-center justify-between px-5 py-3 text-xs">
-            <span className="text-[var(--text-muted)]">最大訊息大小 (maxMsgSize)</span>
+            <span className="inline-flex items-center text-[var(--text-muted)]">
+              最大訊息大小 (maxMsgSize)
+              <HelpTip text="單次傳輸允許的最大資料量，數值足夠大才能支援多組金鑰或長帳號名稱。" />
+            </span>
             <span className="font-mono text-[11px] text-[var(--text-primary)]">
               {info.maxMsgSize ? `${info.maxMsgSize} bytes` : '—'}
             </span>
           </div>
           <div className="flex items-center justify-between px-5 py-3 text-xs">
-            <span className="text-[var(--text-muted)]">CTAP 韌體版號</span>
+            <span className="inline-flex items-center text-[var(--text-muted)]">
+              CTAP 韌體版號
+              <HelpTip text="金鑰內建 FIDO2 模組的韌體版本編號。" />
+            </span>
             <span className="font-mono text-[11px] text-[var(--text-primary)]">
               {info.firmwareVersion ?? '—'}
             </span>
           </div>
           <div className="flex items-center justify-between px-5 py-3 text-xs">
-            <span className="text-[var(--text-muted)]">支援擴充功能</span>
+            <span className="inline-flex items-center text-[var(--text-muted)]">
+              支援擴充功能
+              <HelpTip text="額外選配功能，例如 credProtect（保護憑證隱私）或 hmac-secret（離線金鑰衍生）。" />
+            </span>
             <span className="font-mono text-[11px] text-[var(--text-primary)]">
               {info.extensions.length > 0 ? info.extensions.join(', ') : '無'}
             </span>
@@ -179,7 +361,12 @@ export function PasskeysPanel({ busy, onGetInfo, onHidReset }: PasskeysPanelProp
 
       {/* Options */}
       <section className="space-y-2.5">
-        <SectionTitle>CTAP2 能力選項</SectionTitle>
+        <SectionTitle>
+          <span className="inline-flex items-center">
+            CTAP2 能力選項
+            <HelpTip text="顯示此韌體啟用了哪些 FIDO2 / Passkey 核心功能。" />
+          </span>
+        </SectionTitle>
         <Surface className="grid grid-cols-1 divide-y divide-[var(--divider)] sm:grid-cols-2 sm:divide-y-0">
           {optionsList.map((opt, idx) => (
             <div
@@ -188,7 +375,10 @@ export function PasskeysPanel({ busy, onGetInfo, onHidReset }: PasskeysPanelProp
                 idx >= 2 ? 'sm:border-t sm:border-[var(--divider)]' : ''
               } ${idx % 2 === 1 ? 'sm:border-l sm:border-[var(--divider)]' : ''}`}
             >
-              <span className="text-[var(--text-secondary)]">{opt.label}</span>
+              <span className="inline-flex items-center text-[var(--text-secondary)]">
+                {opt.label}
+                <HelpTip text={opt.help} />
+              </span>
               <span className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-primary)]">
                 <StatusDot tone={opt.value ? 'success' : 'neutral'} />
                 {opt.value === true ? '支援' : opt.value === false ? '關閉' : '—'}

@@ -10,6 +10,7 @@ import type {
   OathPutAccountParams,
   OathStatus,
   OpenPgpInfo,
+  PasskeyListResult,
   PhyConfigPatch,
   PivInfo,
   RpcResult,
@@ -522,6 +523,21 @@ export function useDeviceManager() {
       },
       fidoHidReset: async () => {
         return runAction((api) => api.fidoHidReset(), 'CTAP2 重置完成，請重插裝置');
+      },
+      fidoHidListCredentials: async (pin: string): Promise<PasskeyListResult | null> => {
+        setBusy(true);
+        try {
+          const res = await runRpc((api) => api.fidoHidListCredentials(pin));
+          return res?.ok && res.data ? res.data : null;
+        } finally {
+          setBusy(false);
+        }
+      },
+      fidoHidDeleteCredential: async (pin: string, credentialIdHex: string) => {
+        return runAction(
+          (api) => api.fidoHidDeleteCredential(pin, credentialIdHex),
+          '已刪除該筆 Passkey',
+        );
       },
     }),
     [runAction, runRpc, selectedReader],

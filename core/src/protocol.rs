@@ -206,6 +206,13 @@ pub enum RpcAction {
     // FIDO2 HID / CTAP2
     FidoHidGetInfo,
     FidoHidReset,
+    FidoHidListCredentials {
+        pin: String,
+    },
+    FidoHidDeleteCredential {
+        pin: String,
+        credential_id_hex: String,
+    },
 }
 
 #[derive(Debug, Serialize)]
@@ -498,4 +505,23 @@ pub struct FidoHidInfo {
     pub firmware_version: Option<String>,
     pub remaining_discoverable_creds: Option<u32>,
     pub pin_retries: Option<u32>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PasskeyItem {
+    pub rp_id: String,
+    pub rp_name: Option<String>,
+    pub user_name: Option<String>,
+    pub user_display_name: Option<String>,
+    pub user_id_hex: Option<String>,
+    pub credential_id_hex: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PasskeyListResult {
+    pub existing_count: u32,
+    pub remaining_count: u32,
+    pub credentials: Vec<PasskeyItem>,
 }

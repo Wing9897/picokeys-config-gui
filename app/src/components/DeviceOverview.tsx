@@ -1,7 +1,7 @@
 import { ArrowRight, KeyRound, Shield } from 'lucide-react';
 import { getChipProfile, getFeatureAvailability, type NavId } from '../capabilities';
 import type { DeviceInfo, HsmDetails } from '../types';
-import { Button, SectionTitle, StatusDot, Surface } from './ui';
+import { Button, HelpTip, SectionTitle, StatusDot, Surface } from './ui';
 
 interface DeviceOverviewProps {
   info: DeviceInfo;
@@ -26,15 +26,15 @@ export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverview
     { label: '讀卡機識別碼', value: info.reader, mono: true },
   ];
 
-  const matrixItems: { id: NavId; label: string; channel: string }[] = [
-    { id: 'passkeys', label: 'FIDO2 / Passkeys', channel: 'USB HID (CTAP2)' },
-    { id: 'oath', label: 'OATH (TOTP / HOTP)', channel: ccidChannel },
-    { id: 'hsm', label: 'Pico HSM', channel: ccidChannel },
-    { id: 'piv', label: 'PIV Smart Card', channel: ccidChannel },
-    { id: 'openpgp', label: 'OpenPGP Card', channel: ccidChannel },
-    { id: 'phy', label: 'Pico Rescue / PHY', channel: ccidChannel },
-    { id: 'secureboot', label: 'Secure Boot', channel: ccidChannel },
-    { id: 'audit', label: '安全稽核', channel: '本機唯讀' },
+  const matrixItems: { id: NavId; label: string; channel: string; help: string }[] = [
+    { id: 'passkeys', label: 'FIDO2 / Passkeys', channel: 'USB HID (CTAP2)', help: '無密碼通行金鑰，用於 Google / GitHub 等網站安全登入。' },
+    { id: 'oath', label: 'OATH (TOTP / HOTP)', channel: ccidChannel, help: '硬體版 6/8 碼動態驗證碼（類似 Google Authenticator）。' },
+    { id: 'hsm', label: 'Pico HSM', channel: ccidChannel, help: '硬體安全模組，用於保管私鑰與執行簽章／解密。' },
+    { id: 'piv', label: 'PIV Smart Card', channel: ccidChannel, help: '企業與系統常用智慧卡標準，可存憑證供 SSH / VPN / 登入使用。' },
+    { id: 'openpgp', label: 'OpenPGP Card', channel: ccidChannel, help: '用於 GPG 簽章、加密郵件與 Git commit 簽名。' },
+    { id: 'phy', label: 'Pico Rescue / PHY', channel: ccidChannel, help: '修改裝置硬體參數（USB VID/PID、LED 腳位、按鍵逾時等）。' },
+    { id: 'secureboot', label: 'Secure Boot', channel: ccidChannel, help: '硬體安全啟動，防止裝置被刷入未經簽名的惡意韌體。' },
+    { id: 'audit', label: '安全稽核', channel: '本機唯讀', help: '檢查裝置目前的安全設定狀態並匯出 JSON 報告。' },
   ];
 
   return (
@@ -150,7 +150,10 @@ export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverview
                       }`}
                     >
                       <td className="whitespace-nowrap px-4 py-2.5 font-medium text-[var(--text-primary)]">
-                        {item.label}
+                        <span className="inline-flex items-center">
+                          {item.label}
+                          <HelpTip text={item.help} />
+                        </span>
                       </td>
                       <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[11px] text-[var(--text-muted)]">
                         {item.channel}

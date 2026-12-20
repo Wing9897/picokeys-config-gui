@@ -54,6 +54,9 @@ const api: BokuNoKeyApi = {
     invoke('openPgpUpdateMetadata', { reader, adminPin, name, language, url }),
   fidoHidGetInfo: () => invoke('fidoHidGetInfo'),
   fidoHidReset: () => invoke('fidoHidReset'),
+  fidoHidListCredentials: (pin) => invoke('fidoHidListCredentials', { pin }),
+  fidoHidDeleteCredential: (pin, credentialIdHex) =>
+    invoke('fidoHidDeleteCredential', { pin, credentialIdHex }),
   setTitleBarTheme: (color, symbolColor) =>
     ipcRenderer.invoke('ui:setTitleBar', { color, symbolColor }) as Promise<boolean>,
   openSecurityKeySettings: () =>

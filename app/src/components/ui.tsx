@@ -1,5 +1,7 @@
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy, HelpCircle } from 'lucide-react';
 import {
+  useEffect,
+  useRef,
   useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
@@ -187,5 +189,61 @@ export function CopyButton({
       )}
       {copied ? copiedLabel : label}
     </Button>
+  );
+}
+
+interface HelpTipProps {
+  text: string;
+}
+
+export function HelpTip({ text }: HelpTipProps) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onOutside = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('mousedown', onOutside);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('mousedown', onOutside);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <span
+      ref={ref}
+      className="relative inline-flex items-center align-middle"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <button
+        type="button"
+        aria-label="說明"
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((v) => !v);
+        }}
+        className="ml-1 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full text-[var(--text-muted)] opacity-70 transition hover:text-[var(--text-primary)] hover:opacity-100 focus:outline-none"
+      >
+        <HelpCircle className="h-3.5 w-3.5" />
+      </button>
+      {open && (
+        <span
+          role="tooltip"
+          className="absolute bottom-full left-1/2 z-50 mb-2 w-60 -translate-x-1/2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-[11px] font-normal leading-relaxed normal-case tracking-normal text-[var(--text-secondary)] shadow-xl"
+        >
+          {text}
+        </span>
+      )}
+    </span>
   );
 }
