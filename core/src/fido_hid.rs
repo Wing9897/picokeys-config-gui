@@ -520,8 +520,8 @@ fn cm_request(
             msg.extend_from_slice(&cbor_encode(sp)?);
         }
         let mac = hmac_sha256(tok, &msg);
-        entries.push((CborValue::Integer(3.into()), CborValue::Bytes(mac.to_vec())));
-        entries.push((CborValue::Integer(4.into()), CborValue::Integer(2.into()))); // protocol 2
+        entries.push((CborValue::Integer(3.into()), CborValue::Integer(2.into()))); // pinUvAuthProtocol = 2
+        entries.push((CborValue::Integer(4.into()), CborValue::Bytes(mac.to_vec()))); // pinUvAuthParam
     } else if let Some(sp) = sub_params {
         entries.push((CborValue::Integer(2.into()), sp));
     }
