@@ -487,18 +487,58 @@ fn build_hsm_keygen_payload(algorithm: &str) -> Result<Vec<u8>> {
             pub_key_do.extend_from_slice(&[0x87, 0x01, 0x01]);
         }
         "ECC-P384" | "SECP384R1" | "P384" => {
-            // id-TA-ECDSA-SHA-384 + secp384r1 (1.3.132.0.34)
+            // id-TA-ECDSA-SHA-384 + secp384r1 (NIST P-384) explicit domain parameters
             pub_key_do.extend_from_slice(&[
                 0x06, 0x0A, 0x04, 0x00, 0x7F, 0x00, 0x07, 0x02, 0x02, 0x02, 0x02, 0x04,
             ]);
-            pub_key_do.extend_from_slice(&[0x06, 0x05, 0x2B, 0x81, 0x04, 0x00, 0x22]);
+            pub_key_do.extend_from_slice(&[0x81, 0x30]);
+            pub_key_do.extend_from_slice(&hex::decode(
+                "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFFFF0000000000000000FFFFFFFF",
+            ).unwrap());
+            pub_key_do.extend_from_slice(&[0x82, 0x30]);
+            pub_key_do.extend_from_slice(&hex::decode(
+                "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFFFF0000000000000000FFFFFFFC",
+            ).unwrap());
+            pub_key_do.extend_from_slice(&[0x83, 0x30]);
+            pub_key_do.extend_from_slice(&hex::decode(
+                "B3312FA7E23EE7E4988E056BE3F82D19181D9C6EFE8141120314088F5013875AC656398D8A2ED19D2A85C8EDD3EC2AEF",
+            ).unwrap());
+            pub_key_do.extend_from_slice(&[0x84, 0x61]);
+            pub_key_do.extend_from_slice(&hex::decode(
+                "04AA87CA22BE8B05378EB1C71EF320AD746E1D3B628BA79B9859F741E082542A385502F25DBF55296C3A545E3872760AB73617DE4A96262C6F5D9E98BF9292DC29F8F41DBD289A147CE9DA3113B5F0B8C00A60B1CE1D7E819D7A431D7C90EA0E5F",
+            ).unwrap());
+            pub_key_do.extend_from_slice(&[0x85, 0x30]);
+            pub_key_do.extend_from_slice(&hex::decode(
+                "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFC7634D81F4372DDF581A0DB248B0A77AECEC196ACCC52973",
+            ).unwrap());
+            pub_key_do.extend_from_slice(&[0x87, 0x01, 0x01]);
         }
         "ECC-K256" | "SECP256K1" => {
-            // id-TA-ECDSA-SHA-256 + secp256k1 (1.3.132.0.10)
+            // id-TA-ECDSA-SHA-256 + secp256k1 (Bitcoin / Ethereum) explicit domain parameters
             pub_key_do.extend_from_slice(&[
                 0x06, 0x0A, 0x04, 0x00, 0x7F, 0x00, 0x07, 0x02, 0x02, 0x02, 0x02, 0x03,
             ]);
-            pub_key_do.extend_from_slice(&[0x06, 0x05, 0x2B, 0x81, 0x04, 0x00, 0x0A]);
+            pub_key_do.extend_from_slice(&[0x81, 0x20]);
+            pub_key_do.extend_from_slice(&hex::decode(
+                "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F",
+            ).unwrap());
+            pub_key_do.extend_from_slice(&[0x82, 0x20]);
+            pub_key_do.extend_from_slice(&hex::decode(
+                "0000000000000000000000000000000000000000000000000000000000000000",
+            ).unwrap());
+            pub_key_do.extend_from_slice(&[0x83, 0x20]);
+            pub_key_do.extend_from_slice(&hex::decode(
+                "0000000000000000000000000000000000000000000000000000000000000007",
+            ).unwrap());
+            pub_key_do.extend_from_slice(&[0x84, 0x41]);
+            pub_key_do.extend_from_slice(&hex::decode(
+                "0479BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8",
+            ).unwrap());
+            pub_key_do.extend_from_slice(&[0x85, 0x20]);
+            pub_key_do.extend_from_slice(&hex::decode(
+                "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141",
+            ).unwrap());
+            pub_key_do.extend_from_slice(&[0x87, 0x01, 0x01]);
         }
         "RSA-2048" | "RSA2048" => {
             // id-TA-RSA-v1_5-SHA-256 + modulus bit length 2048 (0x0800)
