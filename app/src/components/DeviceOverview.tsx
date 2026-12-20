@@ -40,20 +40,20 @@ export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverview
   return (
     <div className="space-y-8">
       {/* Clean Hero */}
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
             {info.hasHsm ? (
               <Shield className="h-5 w-5" strokeWidth={1.7} />
             ) : (
               <KeyRound className="h-5 w-5" strokeWidth={1.7} />
             )}
           </div>
-          <div>
+          <div className="min-w-0">
             <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
               {info.productType}
             </h1>
-            <div className="mt-1 flex items-center gap-2 text-xs text-[var(--text-muted)]">
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--text-muted)]">
               <span className="font-mono">{chip.id}</span>
               <span className="opacity-40">·</span>
               <span className="font-mono">v{info.version}</span>
@@ -63,7 +63,7 @@ export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverview
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {info.hasOath && (
             <Button size="sm" onClick={() => onJumpToTab('oath')}>
               開啟 OATH
@@ -138,6 +138,7 @@ export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverview
               <tbody className="divide-y divide-[var(--divider)]">
                 {matrixItems.map((item) => {
                   const avail = getFeatureAvailability(item.id, info);
+                  const limited = avail.enabled && Boolean(avail.shortTag);
                   return (
                     <tr
                       key={item.id}
@@ -148,24 +149,30 @@ export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverview
                           : 'opacity-55'
                       }`}
                     >
-                      <td className="px-4 py-2.5 font-medium text-[var(--text-primary)]">
+                      <td className="whitespace-nowrap px-4 py-2.5 font-medium text-[var(--text-primary)]">
                         {item.label}
                       </td>
-                      <td className="px-4 py-2.5 font-mono text-[11px] text-[var(--text-muted)]">
+                      <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[11px] text-[var(--text-muted)]">
                         {item.channel}
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="whitespace-nowrap px-4 py-2.5">
                         <span
                           className={`inline-flex items-center gap-1.5 text-[11px] font-medium ${
-                            avail.enabled ? 'text-emerald-600' : 'text-[var(--text-muted)]'
+                            limited
+                              ? 'text-amber-500'
+                              : avail.enabled
+                                ? 'text-emerald-600'
+                                : 'text-[var(--text-muted)]'
                           }`}
                         >
-                          <StatusDot tone={avail.enabled ? 'success' : 'neutral'} />
-                          {avail.enabled ? '可用' : avail.shortTag ?? '不支援'}
+                          <StatusDot
+                            tone={limited ? 'warning' : avail.enabled ? 'success' : 'neutral'}
+                          />
+                          {limited ? avail.shortTag : avail.enabled ? '可用' : avail.shortTag ?? '不支援'}
                         </span>
                       </td>
                       <td className="px-4 py-2.5 text-[11px] text-[var(--text-secondary)]">
-                        {avail.enabled ? '可點擊開啟管理' : avail.reason}
+                        {limited ? avail.reason : avail.enabled ? '可點擊開啟管理' : avail.reason}
                       </td>
                     </tr>
                   );

@@ -179,13 +179,13 @@ export function getFeatureAvailability(
       }
       if (chip.secureBootSupport === 'efuse') {
         return {
-          enabled: false,
+          enabled: true,
           shortTag: '僅 RP2350',
           reason: chip.secureBootSummary,
         };
       }
       return {
-        enabled: false,
+        enabled: true,
         shortTag: '不支援',
         reason: chip.secureBootSummary,
       };
