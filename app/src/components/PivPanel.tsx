@@ -1,5 +1,6 @@
 import { RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { useI18n } from '../i18n';
 import type { PivInfo } from '../types';
 import { Button, HelpTip, SectionTitle, SelectInput, StatusDot, Surface, TextArea, TextInput } from './ui';
 
@@ -34,6 +35,7 @@ export function PivPanel({
   onPutCertificate,
   onAuthMgmtKey,
 }: PivPanelProps) {
+  const { tr } = useI18n();
   const [info, setInfo] = useState<PivInfo | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -66,15 +68,15 @@ export function PivPanel({
         <div>
           <h2 className="flex items-center text-sm font-semibold text-[var(--text-primary)]">
             PIV Smart Card
-            <HelpTip text="美國聯邦標準智慧卡介面，常搭配 SSH、VPN 或 Windows 憑證登入使用。" />
+            <HelpTip text={tr('美國聯邦標準智慧卡介面，常搭配 SSH、VPN 或 Windows 憑證登入使用。', 'Smart card standard commonly used for SSH, VPN, and system certificate login.')} />
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-            管理 PIV 憑證槽位（9A / 9C / 9D / 9E）、Management Key 與 PIN 驗證狀態
+            {tr('管理 PIV 憑證槽位（9A / 9C / 9D / 9E）、Management Key 與 PIN 驗證狀態', 'Manage PIV certificate slots (9A / 9C / 9D / 9E), Management Key, and PIN.')}
           </p>
         </div>
         <Button variant="secondary" size="sm" onClick={load} disabled={loading || busy || !hasPiv}>
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-          重新整理
+          {tr('重新整理', 'Refresh')}
         </Button>
       </div>
 

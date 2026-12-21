@@ -1,5 +1,6 @@
 import { ExternalLink, KeyRound, RefreshCw, ShieldAlert, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { useI18n } from '../i18n';
 import type { FidoHidInfo, PasskeyListResult } from '../types';
 import { Button, CopyButton, HelpTip, SectionTitle, StatusDot, Surface, TextInput } from './ui';
 
@@ -20,6 +21,7 @@ export function PasskeysPanel({
   onDeleteCredential,
   onSetPin,
 }: PasskeysPanelProps) {
+  const { tr } = useI18n();
   const [info, setInfo] = useState<FidoHidInfo | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -66,22 +68,32 @@ export function PasskeysPanel({
       <Surface className="mx-auto max-w-lg space-y-4 p-8 text-center">
         <div>
           <p className="text-sm font-semibold text-[var(--text-primary)]">
-            {isPermDenied ? 'Windows 已阻擋 HID 存取' : '需要權限才能讀取 HID'}
+            {isPermDenied
+              ? tr('Windows 已阻擋 HID 存取', 'Windows blocked HID access')
+              : tr('需要權限才能讀取 HID', 'Administrator privilege required for HID')}
           </p>
           <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
             {isPermDenied
-              ? `已偵測到 ${info?.productName ?? 'FIDO2 Key'} (${info?.vidPid ?? ''})，Windows 一般權限無法開啟 FIDO HID。`
-              : '網頁 Passkey 可正常使用；讀取底層 CTAP2 資訊需系統管理員權限。'}
+              ? tr(
+                  `已偵測到 ${info?.productName ?? 'FIDO2 Key'} (${info?.vidPid ?? ''})，Windows 一般權限無法開啟 FIDO HID。`,
+                  `Detected ${info?.productName ?? 'FIDO2 Key'} (${info?.vidPid ?? ''}), but Windows blocks non-admin FIDO HID access.`,
+                )
+              : tr(
+                  '網頁 Passkey 可正常使用；讀取底層 CTAP2 資訊需系統管理員權限。',
+                  'Browser Passkeys work normally; reading CTAP2 info requires Administrator privileges.',
+                )}
           </p>
         </div>
 
         <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] p-4 text-left text-[11px] leading-relaxed text-[var(--text-secondary)]">
           <ul className="list-disc space-y-1 pl-4">
             <li>
-              <strong>查看 / 刪除 Passkey</strong>：點「Windows 安全金鑰設定」或 Chrome 安全金鑰管理。
+              <strong>{tr('查看 / 刪除 Passkey', 'View / Delete Passkeys')}</strong>：
+              {tr('點「Windows 安全金鑰設定」或 Chrome 安全金鑰管理。', 'Use Windows Security Key Settings or Chrome Security Key management.')}
             </li>
             <li>
-              <strong>讀取 CTAP2 資訊</strong>：點「以系統管理員重啟」並允許 UAC 提示。
+              <strong>{tr('讀取 CTAP2 資訊', 'Read CTAP2 Info')}</strong>：
+              {tr('點「以系統管理員重啟」並允許 UAC 提示。', 'Click Relaunch as Admin and accept the UAC prompt.')}
             </li>
           </ul>
         </div>
@@ -89,20 +101,20 @@ export function PasskeysPanel({
         <div className="flex flex-wrap items-center justify-center gap-2">
           <Button size="sm" onClick={handleRelaunchAsAdmin}>
             <ShieldAlert className="h-3.5 w-3.5" />
-            以系統管理員重啟
+            {tr('以系統管理員重啟', 'Relaunch as Admin')}
           </Button>
           <Button variant="secondary" size="sm" onClick={handleOpenWinSettings}>
             <ExternalLink className="h-3.5 w-3.5" />
-            Windows 安全金鑰設定
+            {tr('Windows 安全金鑰設定', 'Windows Security Keys')}
           </Button>
           <CopyButton
             text="chrome://settings/securityKeys"
-            label="複製 Chrome 網址"
-            copiedLabel="已複製網址"
+            label={tr('複製 Chrome 網址', 'Copy Chrome URL')}
+            copiedLabel={tr('已複製網址', 'Copied')}
             variant="secondary"
           />
           <Button variant="ghost" size="sm" onClick={load} disabled={loading || busy}>
-            重新偵測
+            {tr('重新偵測', 'Retry')}
           </Button>
         </div>
       </Surface>
@@ -209,8 +221,8 @@ export function PasskeysPanel({
       <section className="space-y-2.5">
         <SectionTitle>
           <span className="inline-flex items-center">
-            已儲存的 Passkeys（網站清單）
-            <HelpTip text="輸入 FIDO2 PIN 即可列出這把金鑰內保存了哪些網站（如 webauthn.io、Google、GitHub）的 Passkey，並可單筆刪除。" />
+            {tr('已儲存的 Passkeys（網站清單）', 'Stored Passkeys (Websites)')}
+            <HelpTip text={tr('輸入 FIDO2 PIN 即可列出這把金鑰內保存了哪些網站的 Passkey，並可單筆刪除。', 'Enter your FIDO2 PIN to list and delete stored website Passkeys.')} />
           </span>
         </SectionTitle>
         <Surface className="space-y-4 p-5">
@@ -233,7 +245,7 @@ export function PasskeysPanel({
                   }}
                 />
                 <Button disabled={busy || !pin} onClick={handleLoadCreds}>
-                  讀取清單
+                  {tr('讀取清單', 'Load List')}
                 </Button>
               </div>
 
@@ -320,8 +332,8 @@ export function PasskeysPanel({
       <section className="space-y-2.5">
         <SectionTitle>
           <span className="inline-flex items-center">
-            {info.optionClientPin ? '變更 FIDO2 PIN' : '設定 FIDO2 PIN'}
-            <HelpTip text="直接透過 CTAP2.1 在本程式內建立或修改 FIDO2 PIN（長度至少 4 個字元）。" />
+            {info.optionClientPin ? tr('變更 FIDO2 PIN', 'Change FIDO2 PIN') : tr('設定 FIDO2 PIN', 'Set FIDO2 PIN')}
+            <HelpTip text={tr('直接透過 CTAP2.1 在本程式內建立或修改 FIDO2 PIN（長度至少 4 個字元）。', 'Create or update your FIDO2 PIN directly via CTAP2.1 (minimum 4 characters).')} />
           </span>
         </SectionTitle>
         <Surface className="p-5">
@@ -363,7 +375,7 @@ export function PasskeysPanel({
                 }
               }}
             >
-              {info.optionClientPin ? '變更 PIN' : '設定 PIN'}
+              {info.optionClientPin ? tr('變更 PIN', 'Change PIN') : tr('設定 PIN', 'Set PIN')}
             </Button>
           </div>
         </Surface>

@@ -1,5 +1,6 @@
 import { RefreshCw } from 'lucide-react';
 import { useState } from 'react';
+import { useI18n } from '../i18n';
 import type { SecureBootStatus } from '../types';
 import { Button, HelpTip, StatusDot, Surface, TextInput } from './ui';
 
@@ -22,6 +23,7 @@ export function SecureBootPanel({
   onRefresh,
   onEnable,
 }: SecureBootPanelProps) {
+  const { tr } = useI18n();
   const [enableConfirm, setEnableConfirm] = useState('');
   const [lockConfirm, setLockConfirm] = useState('');
 
@@ -40,25 +42,27 @@ export function SecureBootPanel({
       <div className="flex items-center justify-between">
         <div>
           <h2 className="flex items-center text-sm font-semibold text-[var(--text-primary)]">
-            RP2350 安全啟動
-            <HelpTip text="透過晶片內建硬體熔絲強制驗證韌體數位簽名，防止裝置被植入惡意韌體（僅 RP2350 支援一鍵操作）。" />
+            {tr('RP2350 安全啟動', 'RP2350 Secure Boot')}
+            <HelpTip text={tr('透過晶片內建硬體熔絲強制驗證韌體數位簽名，防止裝置被植入惡意韌體（僅 RP2350 支援一鍵操作）。', 'Enforces firmware signature verification via hardware fuses to prevent unsigned firmware (RP2350 only).')} />
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-            僅支援 RP2350 · 目前平台{' '}
+            {tr('僅支援 RP2350 · 目前平台 ', 'RP2350 only · Current platform ')}
             <span className="font-mono font-medium text-[var(--text-secondary)]">{platform}</span>
-            {!isRp2350 && <span className="text-amber-500"> · 不支援</span>}
+            {!isRp2350 && <span className="text-amber-500"> · {tr('不支援', 'Unsupported')}</span>}
           </p>
         </div>
 
         <Button variant="secondary" size="sm" onClick={onRefresh} disabled={loading || busy}>
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-          重新查詢
+          {tr('重新查詢', 'Refresh')}
         </Button>
       </div>
 
       <Surface className="grid grid-cols-2 divide-x divide-[var(--divider)]">
         <div className="p-4">
-          <div className="text-[11px] text-[var(--text-muted)]">韌體簽名校驗</div>
+          <div className="text-[11px] text-[var(--text-muted)]">
+            {tr('韌體簽名校驗', 'Signature Verification')}
+          </div>
           <div className="mt-1.5 flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
             <StatusDot
               tone={
@@ -74,8 +78,8 @@ export function SecureBootPanel({
         </div>
         <div className="p-4">
           <div className="flex items-center text-[11px] text-[var(--text-muted)]">
-            硬體 OTP 鎖定
-            <HelpTip text="One-Time Programmable（單次可程式化記憶體）。一旦永久鎖定，無法再透過除錯介面讀取金鑰或改寫設定。" />
+            {tr('硬體 OTP 鎖定', 'Hardware OTP Lock')}
+            <HelpTip text={tr('One-Time Programmable（單次可程式化記憶體）。一旦永久鎖定，無法再透過除錯介面讀取金鑰或改寫設定。', 'One-Time Programmable memory. Once locked, debug access and OTP writes are permanently disabled.')} />
           </div>
           <div className="mt-1.5 flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
             <StatusDot

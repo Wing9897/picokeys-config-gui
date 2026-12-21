@@ -1,5 +1,6 @@
 import { RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useI18n } from '../i18n';
 import type { PhyConfigPatch } from '../types';
 import {
   Button,
@@ -38,6 +39,7 @@ const LED_DRIVERS = [
 ];
 
 export function PhyConfigPanel({ hasRescue, busy, onApply, onRead }: PhyConfigPanelProps) {
+  const { tr } = useI18n();
   const [current, setCurrent] = useState<PhyConfigPatch | null>(null);
   const [reading, setReading] = useState(false);
 
@@ -208,16 +210,18 @@ export function PhyConfigPanel({ hasRescue, busy, onApply, onRead }: PhyConfigPa
       <section className="space-y-2.5">
         <SectionTitle>
           <span className="inline-flex items-center">
-            目前裝置設定
-            <HelpTip text="直接從裝置讀回的硬體配置（唯讀），修改前可先確認現值。未設定的欄位代表使用韌體預設。" />
+            {tr('目前裝置設定', 'Current Device Config')}
+            <HelpTip text={tr('直接從裝置讀回的硬體配置（唯讀），修改前可先確認現值。未設定的欄位代表使用韌體預設。', 'Live read-only snapshot from the device. Unset fields use firmware defaults.')} />
           </span>
         </SectionTitle>
         <Surface className="space-y-3 p-5">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] text-[var(--text-muted)]">由裝置即時讀取</span>
+            <span className="text-[11px] text-[var(--text-muted)]">
+              {tr('由裝置即時讀取', 'Read directly from device')}
+            </span>
             <Button variant="secondary" size="sm" onClick={loadCurrent} disabled={reading || busy}>
               <RefreshCw className={`h-3.5 w-3.5 ${reading ? 'animate-spin' : ''}`} />
-              重新讀取
+              {tr('重新讀取', 'Refresh')}
             </Button>
           </div>
           {current ? (

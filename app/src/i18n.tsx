@@ -119,6 +119,7 @@ interface I18nContextValue {
   setLang: (lang: Lang) => void;
   toggleLang: () => void;
   t: (key: MessageKey) => string;
+  tr: (zh: string, en: string) => string;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -145,9 +146,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     [lang],
   );
 
+  const tr = useCallback(
+    (zh: string, en: string) => (lang === 'en' ? en : zh),
+    [lang],
+  );
+
   const value = useMemo(
-    () => ({ lang, setLang, toggleLang, t }),
-    [lang, setLang, toggleLang, t],
+    () => ({ lang, setLang, toggleLang, t, tr }),
+    [lang, setLang, toggleLang, t, tr],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

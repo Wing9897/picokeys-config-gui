@@ -1,5 +1,6 @@
 import { ArrowRight, KeyRound, Shield } from 'lucide-react';
 import { getChipProfile, getFeatureAvailability, type NavId } from '../capabilities';
+import { useI18n } from '../i18n';
 import type { DeviceInfo, HsmDetails } from '../types';
 import { Button, HelpTip, SectionTitle, StatusDot, Surface } from './ui';
 
@@ -10,31 +11,32 @@ interface DeviceOverviewProps {
 }
 
 export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverviewProps) {
+  const { tr } = useI18n();
   const isWebCcid = info.reader.startsWith('webccid::');
   const ccidChannel = isWebCcid ? 'WebCCID (WinUSB)' : 'PC/SC';
   const chip = getChipProfile(info.platform);
 
   const specs = [
-    { label: '產品類型', value: info.productType },
-    { label: '硬體平台', value: `${chip.label} · ${chip.architecture}` },
-    { label: '硬體加密加速', value: chip.hwCrypto },
-    { label: '主金鑰儲存', value: chip.keyStorage },
-    { label: '韌體版本', value: info.version },
-    { label: '序列編號', value: info.serial ? String(info.serial) : '—' },
-    { label: '介面外形', value: info.formFactor === 'N/A' ? '—' : info.formFactor },
-    { label: '目前通訊通道', value: ccidChannel },
-    { label: '讀卡機識別碼', value: info.reader, mono: true },
+    { label: tr('產品類型', 'Product Type'), value: info.productType },
+    { label: tr('硬體平台', 'Platform'), value: `${chip.label} · ${chip.architecture}` },
+    { label: tr('硬體加密加速', 'Hardware Crypto'), value: chip.hwCrypto },
+    { label: tr('主金鑰儲存', 'Key Storage'), value: chip.keyStorage },
+    { label: tr('韌體版本', 'Firmware Version'), value: info.version },
+    { label: tr('序列編號', 'Serial Number'), value: info.serial ? String(info.serial) : '—' },
+    { label: tr('介面外形', 'Form Factor'), value: info.formFactor === 'N/A' ? '—' : info.formFactor },
+    { label: tr('目前通訊通道', 'Transport'), value: ccidChannel },
+    { label: tr('讀卡機識別碼', 'Reader ID'), value: info.reader, mono: true },
   ];
 
   const matrixItems: { id: NavId; label: string; channel: string; help: string }[] = [
-    { id: 'passkeys', label: 'FIDO2 / Passkeys', channel: 'USB HID (CTAP2)', help: '無密碼通行金鑰，用於 Google / GitHub 等網站安全登入。' },
-    { id: 'oath', label: 'OATH (TOTP / HOTP)', channel: ccidChannel, help: '硬體版 6/8 碼動態驗證碼（類似 Google Authenticator）。' },
-    { id: 'hsm', label: 'Pico HSM', channel: ccidChannel, help: '硬體安全模組，用於保管私鑰與執行簽章／解密。' },
-    { id: 'piv', label: 'PIV Smart Card', channel: ccidChannel, help: '企業與系統常用智慧卡標準，可存憑證供 SSH / VPN / 登入使用。' },
-    { id: 'openpgp', label: 'OpenPGP Card', channel: ccidChannel, help: '用於 GPG 簽章、加密郵件與 Git commit 簽名。' },
-    { id: 'phy', label: 'Pico Rescue / PHY', channel: ccidChannel, help: '修改裝置硬體參數（USB VID/PID、LED 腳位、按鍵逾時等）。' },
-    { id: 'secureboot', label: 'Secure Boot', channel: ccidChannel, help: '硬體安全啟動，防止裝置被刷入未經簽名的惡意韌體。' },
-    { id: 'audit', label: '安全稽核', channel: '本機唯讀', help: '檢查裝置目前的安全設定狀態並匯出 JSON 報告。' },
+    { id: 'passkeys', label: 'FIDO2 / Passkeys', channel: 'USB HID (CTAP2)', help: tr('無密碼通行金鑰，用於 Google / GitHub 等網站安全登入。', 'Passwordless passkeys for secure sign-in on Google, GitHub, and other sites.') },
+    { id: 'oath', label: 'OATH (TOTP / HOTP)', channel: ccidChannel, help: tr('硬體版 6/8 碼動態驗證碼（類似 Google Authenticator）。', 'Hardware-backed 6/8-digit 2FA codes (like Google Authenticator).') },
+    { id: 'hsm', label: 'Pico HSM', channel: ccidChannel, help: tr('硬體安全模組，用於保管私鑰與執行簽章／解密。', 'Hardware Security Module for storing private keys and signing/decrypting.') },
+    { id: 'piv', label: 'PIV Smart Card', channel: ccidChannel, help: tr('企業與系統常用智慧卡標準，可存憑證供 SSH / VPN / 登入使用。', 'Smart card standard for certificates used in SSH, VPN, and system login.') },
+    { id: 'openpgp', label: 'OpenPGP Card', channel: ccidChannel, help: tr('用於 GPG 簽章、加密郵件與 Git commit 簽名。', 'Used for GPG signing, email encryption, and Git commit signing.') },
+    { id: 'phy', label: 'Pico Rescue / PHY', channel: ccidChannel, help: tr('修改裝置硬體參數（USB VID/PID、LED 腳位、按鍵逾時等）。', 'Configure hardware parameters (USB VID/PID, LED pin, touch timeout).') },
+    { id: 'secureboot', label: 'Secure Boot', channel: ccidChannel, help: tr('硬體安全啟動，防止裝置被刷入未經簽名的惡意韌體。', 'Hardware secure boot to prevent unsigned firmware from running.') },
+    { id: 'audit', label: tr('安全稽核', 'Security Audit'), channel: tr('本機唯讀', 'Read-only'), help: tr('檢查裝置目前的安全設定狀態並匯出 JSON 報告。', 'Inspect device security status and export a JSON report.') },
   ];
 
   return (
@@ -66,19 +68,19 @@ export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverview
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           {info.hasOath && (
             <Button size="sm" onClick={() => onJumpToTab('oath')}>
-              開啟 OATH
+              {tr('開啟 OATH', 'Open OATH')}
               <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           )}
           {info.hasHsm && (
             <Button size="sm" onClick={() => onJumpToTab('hsm')}>
-              管理 HSM
+              {tr('管理 HSM', 'Manage HSM')}
               <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           )}
           {info.hasRescue && (
             <Button variant="secondary" size="sm" onClick={() => onJumpToTab('phy')}>
-              硬體配置
+              {tr('硬體配置', 'PHY Config')}
             </Button>
           )}
         </div>
@@ -123,16 +125,16 @@ export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverview
 
       {/* Feature Support Matrix Table */}
       <section className="space-y-2.5">
-        <SectionTitle>功能支援總表</SectionTitle>
+        <SectionTitle>{tr('功能支援總表', 'Feature Support')}</SectionTitle>
         <Surface className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[var(--divider)] bg-[var(--bg-input)] text-[11px] text-[var(--text-muted)]">
                 <tr>
-                  <th className="px-4 py-2.5 font-medium">功能模組</th>
-                  <th className="px-4 py-2.5 font-medium">通訊通道</th>
-                  <th className="px-4 py-2.5 font-medium">狀態</th>
-                  <th className="px-4 py-2.5 font-medium">說明</th>
+                  <th className="px-4 py-2.5 font-medium">{tr('功能模組', 'Module')}</th>
+                  <th className="px-4 py-2.5 font-medium">{tr('通訊通道', 'Transport')}</th>
+                  <th className="px-4 py-2.5 font-medium">{tr('狀態', 'Status')}</th>
+                  <th className="px-4 py-2.5 font-medium">{tr('說明', 'Notes')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--divider)]">
@@ -171,11 +173,11 @@ export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverview
                           <StatusDot
                             tone={limited ? 'warning' : avail.enabled ? 'success' : 'neutral'}
                           />
-                          {limited ? avail.shortTag : avail.enabled ? '可用' : avail.shortTag ?? '不支援'}
+                          {limited ? avail.shortTag : avail.enabled ? tr('可用', 'Ready') : avail.shortTag ?? tr('不支援', 'N/A')}
                         </span>
                       </td>
                       <td className="px-4 py-2.5 text-[11px] text-[var(--text-secondary)]">
-                        {limited ? avail.reason : avail.enabled ? '點擊管理' : avail.reason}
+                        {limited ? avail.reason : avail.enabled ? tr('點擊管理', 'Click to manage') : avail.reason}
                       </td>
                     </tr>
                   );
@@ -188,7 +190,7 @@ export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverview
 
       {/* Hardware & Chip Security Specifications */}
       <section className="space-y-2.5">
-        <SectionTitle>硬體規格</SectionTitle>
+        <SectionTitle>{tr('硬體規格', 'Hardware Specs')}</SectionTitle>
         <Surface className="divide-y divide-[var(--divider)]">
           {specs.map((row) => (
             <div

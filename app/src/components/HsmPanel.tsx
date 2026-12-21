@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronRight, Download, RefreshCw, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useI18n } from '../i18n';
 import type { HsmDetails, HsmInitializeParams, PinStatus } from '../types';
 import {
   Button,
@@ -77,6 +78,7 @@ export function HsmPanel({
   onWrapKey,
   onUnwrapKey,
 }: HsmPanelProps) {
+  const { tr } = useI18n();
   const [section, setSection] = useState<HsmSection>('status');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
@@ -180,10 +182,10 @@ export function HsmPanel({
         <div className="inline-flex items-center gap-0.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-pill)] p-0.5">
           {(
             [
-              { id: 'status', label: '狀態與物件' },
-              { id: 'keys', label: '金鑰與備份' },
-              { id: 'pin', label: 'PIN 管理' },
-              { id: 'advanced', label: '進階與初始化' },
+              { id: 'status', label: tr('狀態與物件', 'Status & Objects') },
+              { id: 'keys', label: tr('金鑰與備份', 'Keys & Backup') },
+              { id: 'pin', label: tr('PIN 管理', 'PIN') },
+              { id: 'advanced', label: tr('進階與初始化', 'Advanced & Init') },
             ] as const
           ).map((item) => (
             <button
@@ -202,7 +204,7 @@ export function HsmPanel({
 
         <Button variant="secondary" size="sm" onClick={onRefresh} disabled={loading || busy}>
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-          同步狀態
+          {tr('同步狀態', 'Sync')}
         </Button>
       </div>
 

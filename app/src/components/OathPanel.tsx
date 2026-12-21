@@ -1,5 +1,6 @@
 import { Check, ChevronDown, ChevronRight, Copy, Lock, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useI18n } from '../i18n';
 import type { OathPutAccountParams, OathStatus } from '../types';
 import { Button, HelpTip, SectionTitle, SelectInput, Surface, Switch, TextInput } from './ui';
 
@@ -57,6 +58,7 @@ export function OathPanel({
   onDeleteAccount,
   onReset,
 }: OathPanelProps) {
+  const { tr } = useI18n();
   const [status, setStatus] = useState<OathStatus | null>(null);
   const [loading, setLoading] = useState(false);
   const [remaining, setRemaining] = useState(() => getTotpRemaining(30));
@@ -169,8 +171,8 @@ export function OathPanel({
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="flex items-center text-sm font-semibold text-[var(--text-primary)]">
-            OATH 動態口令驗證器
-            <HelpTip text="把 2FA 驗證碼（TOTP / HOTP）存在硬體金鑰裡，需要時才計算，不怕手機遺失或備份外洩。" />
+            {tr('OATH 動態口令驗證器', 'OATH Authenticator (TOTP / HOTP)')}
+            <HelpTip text={tr('把 2FA 驗證碼（TOTP / HOTP）存在硬體金鑰裡，需要時才計算，不怕手機遺失或備份外洩。', 'Store 2FA TOTP/HOTP secrets securely on your hardware key instead of your phone.')} />
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             YKOATH v{status?.version ?? '—'} · 剩餘{' '}
@@ -182,11 +184,11 @@ export function OathPanel({
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="sm" onClick={loadStatus} disabled={loading || busy}>
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            重新整理
+            {tr('重新整理', 'Refresh')}
           </Button>
           <Button size="sm" onClick={() => setShowAdd((v) => !v)}>
             <Plus className="h-3.5 w-3.5" />
-            新增帳號
+            {tr('新增帳號', 'Add Account')}
           </Button>
         </div>
       </div>
@@ -464,9 +466,9 @@ export function OathPanel({
             <div className="flex items-center gap-2.5">
               <Lock className="h-3.5 w-3.5 text-[var(--text-muted)]" />
               <span className="text-xs font-medium text-[var(--text-primary)]">
-                OATH 密碼保護
+                {tr('OATH 密碼保護', 'OATH Password Protection')}
               </span>
-              <HelpTip text="加上密碼後，別人即使撿到你的金鑰，也無法讀取或新增你的 2FA 驗證碼。" />
+              <HelpTip text={tr('加上密碼後，別人即使撿到你的金鑰，也無法讀取或新增你的 2FA 驗證碼。', 'Protect your OATH accounts with a password derived via PBKDF2-HMAC-SHA1.')} />
               <span className="text-[11px] text-[var(--text-muted)]">
                 {status.saltHex ? '可設定或移除存取密碼' : '此韌體不支援密碼保護'}
               </span>

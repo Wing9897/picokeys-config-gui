@@ -1,5 +1,6 @@
 import { RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { useI18n } from '../i18n';
 import type { OpenPgpInfo } from '../types';
 import { Button, HelpTip, SectionTitle, SelectInput, StatusDot, Surface, TextArea, TextInput } from './ui';
 
@@ -27,6 +28,7 @@ export function OpenPgpPanel({
   onGenerateKeypair,
   onUpdateMetadata,
 }: OpenPgpPanelProps) {
+  const { tr } = useI18n();
   const [info, setInfo] = useState<OpenPgpInfo | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -60,10 +62,10 @@ export function OpenPgpPanel({
         <div>
           <h2 className="flex items-center text-sm font-semibold text-[var(--text-primary)]">
             OpenPGP Card
-            <HelpTip text="相容 GnuPG 的智慧卡介面，可將私鑰鎖在硬體中用於 Git 簽名、檔案簽章與郵件加密。" />
+            <HelpTip text={tr('相容 GnuPG 的智慧卡介面，可將私鑰鎖在硬體中用於 Git 簽名、檔案簽章與郵件加密。', 'GnuPG-compatible smart card interface for Git commit signing and email encryption.')} />
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-            檢視 OpenPGP 持卡人資訊、金鑰指紋槽位與 PW1 / PW3 管理
+            {tr('檢視 OpenPGP 持卡人資訊、金鑰指紋槽位與 PW1 / PW3 管理', 'Inspect cardholder metadata, key fingerprints, and manage PW1 / PW3.')}
           </p>
         </div>
         <Button
@@ -73,7 +75,7 @@ export function OpenPgpPanel({
           disabled={loading || busy || !hasOpenpgp}
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-          重新整理
+          {tr('重新整理', 'Refresh')}
         </Button>
       </div>
 

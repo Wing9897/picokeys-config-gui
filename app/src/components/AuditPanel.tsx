@@ -1,5 +1,6 @@
 import { Download, ShieldCheck } from 'lucide-react';
 import { useMemo } from 'react';
+import { useI18n } from '../i18n';
 import type { DeviceInfo, HsmDetails, SecureBootStatus } from '../types';
 import { Button, SectionTitle, StatusDot, Surface } from './ui';
 
@@ -16,6 +17,7 @@ interface AuditCheck {
 }
 
 export function AuditPanel({ info, hsmDetails, secureBoot }: AuditPanelProps) {
+  const { tr } = useI18n();
   const isWebCcid = info.reader.startsWith('webccid::');
   const isRp2350 = info.platform.toUpperCase().includes('RP2350');
 
@@ -23,60 +25,65 @@ export function AuditPanel({ info, hsmDetails, secureBoot }: AuditPanelProps) {
     const list: AuditCheck[] = [];
 
     list.push({
-      title: '通訊通道',
+      title: tr('通訊通道', 'Transport'),
       tone: 'success',
-      detail: isWebCcid ? 'WebCCID (WinUSB) 直連正常。' : 'PC/SC 智慧卡連線正常。',
+      detail: isWebCcid
+        ? tr('WebCCID (WinUSB) 直連正常。', 'Connected via WebCCID (WinUSB).')
+        : tr('PC/SC 智慧卡連線正常。', 'Connected via PC/SC smart card service.'),
     });
 
     list.push({
-      title: '韌體版本',
+      title: tr('韌體版本', 'Firmware Version'),
       tone: info.version !== 'N/A' ? 'success' : 'warning',
-      detail: `${info.version}（${info.platform}）`,
+      detail: `${info.version} (${info.platform})`,
     });
 
     if (isRp2350) {
       list.push({
-        title: 'RP2350 安全啟動',
+        title: tr('RP2350 安全啟動', 'RP2350 Secure Boot'),
         tone: secureBoot?.enabled ? 'success' : 'warning',
         detail: !secureBoot || secureBoot.unknown
-          ? '狀態未知（舊版韌體或盲操作模式）。'
+          ? tr('狀態未知（舊版韌體或盲操作模式）。', 'Unknown (older firmware or blind mode).')
           : secureBoot.enabled
             ? secureBoot.locked
-              ? '已開啟簽名校驗並永久鎖定。'
-              : '已開啟簽名校驗，尚未鎖定。'
-            : '尚未開啟韌體簽名校驗。',
+              ? tr('已開啟簽名校驗並永久鎖定。', 'Signature check enabled and permanently locked.')
+              : tr('已開啟簽名校驗，尚未鎖定。', 'Signature check enabled, not yet locked.')
+            : tr('尚未開啟韌體簽名校驗。', 'Signature verification is not enabled.'),
       });
     } else {
       list.push({
-        title: '硬體安全啟動',
+        title: tr('硬體安全啟動', 'Hardware Secure Boot'),
         tone: 'neutral',
-        detail: `${info.platform} 不支援 RP2350 熔絲型一鍵鎖定。`,
+        detail: tr(`${info.platform} 不支援 RP2350 熔絲型一鍵鎖定。`, `${info.platform} does not support RP2350 one-click Rescue Secure Boot.`),
       });
     }
 
     if (info.hasHsm && hsmDetails) {
       list.push({
-        title: 'HSM 狀態',
+        title: tr('HSM 狀態', 'HSM Status'),
         tone:
           !hsmDetails.initialized || hsmDetails.userPin.state === 'blocked'
             ? 'warning'
             : 'success',
         detail: !hsmDetails.initialized
-          ? '尚未初始化，請設定 SO-PIN 與 User PIN。'
+          ? tr('尚未初始化，請設定 SO-PIN 與 User PIN。', 'Not initialized yet. Configure SO-PIN and User PIN.')
           : hsmDetails.userPin.state === 'blocked'
-            ? 'User PIN 已鎖定，請以 SO-PIN 解鎖。'
-            : `已初始化 · ${hsmDetails.objects.length} 個物件。`,
+            ? tr('User PIN 已鎖定，請以 SO-PIN 解鎖。', 'User PIN is blocked. Unblock with SO-PIN.')
+            : tr(`已初始化 · ${hsmDetails.objects.length} 個物件。`, `Initialized · ${hsmDetails.objects.length} objects.`),
       });
     }
 
     list.push({
-      title: '私鑰保護',
+      title: tr('私鑰保護', 'Private Key Policy'),
       tone: 'neutral',
-      detail: 'Passkeys / PIV / OpenPGP 私鑰不可匯出；本頁僅匯出規格與稽核 JSON。',
+      detail: tr(
+        'Passkeys / PIV / OpenPGP 私鑰不可匯出；本頁僅匯出規格與稽核 JSON。',
+        'Passkeys / PIV / OpenPGP private keys cannot be exported; this page only exports JSON audit metadata.',
+      ),
     });
 
     return list;
-  }, [hsmDetails, info, isRp2350, isWebCcid, secureBoot]);
+  }, [hsmDetails, info, isRp2350, isWebCcid, secureBoot, tr]);
 
   const handleExportJson = () => {
     const report = {
@@ -112,21 +119,21 @@ export function AuditPanel({ info, hsmDetails, secureBoot }: AuditPanelProps) {
         <div>
           <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <ShieldCheck className="h-4 w-4 text-emerald-500" />
-            安全稽核與備份報告
+            {tr('安全稽核與備份報告', 'Security Audit & Report')}
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-            唯讀健康檢查，可匯出 JSON 報告。
+            {tr('唯讀健康檢查，可匯出 JSON 報告。', 'Read-only health checks with JSON report export.')}
           </p>
         </div>
 
         <Button size="sm" onClick={handleExportJson}>
           <Download className="h-3.5 w-3.5" />
-          匯出 JSON
+          {tr('匯出 JSON', 'Export JSON')}
         </Button>
       </div>
 
       <section className="space-y-2.5">
-        <SectionTitle>稽核檢查項目</SectionTitle>
+        <SectionTitle>{tr('稽核檢查項目', 'Audit Checks')}</SectionTitle>
         <Surface className="divide-y divide-[var(--divider)]">
           {checks.map((item) => (
             <div key={item.title} className="px-5 py-3.5">
@@ -143,7 +150,7 @@ export function AuditPanel({ info, hsmDetails, secureBoot }: AuditPanelProps) {
       </section>
 
       <section className="space-y-2.5">
-        <SectionTitle>Attestation 與裝置識別</SectionTitle>
+        <SectionTitle>{tr('Attestation 與裝置識別', 'Attestation & Identity')}</SectionTitle>
         <Surface className="divide-y divide-[var(--divider)]">
           <div className="flex items-center justify-between px-5 py-3 text-xs">
             <span className="text-[var(--text-muted)]">裝置類型</span>
