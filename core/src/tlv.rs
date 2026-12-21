@@ -203,6 +203,42 @@ pub fn serialize_phy_patch(patch: &PhyConfigPatch) -> Result<Vec<u8>> {
     Ok(b)
 }
 
+/// Parse the Pico PHY TLV block (same tag layout as `serialize_phy_patch`) into a config snapshot.
+pub fn parse_phy_tlv(data: &[u8]) -> PhyConfigPatch {
+    let mut out = PhyConfigPatch::default();
+    let mut p = 0;
+    while p + 2 <= data.len() {
+        let tag = data[p];
+        let len = data[p + 1] as usize;
+        p += 2;
+        if p + len > data.len() {
+            break;
+        }
+        let val = &data[p..p + len];
+        p += len;
+        match tag {
+            TAG_VIDPID if len == 4 => {
+                out.vid = Some(u16::from_be_bytes([val[0], val[1]]));
+                out.pid = Some(u16::from_be_bytes([val[2], val[3]]));
+            }
+            TAG_LED_GPIO if len == 1 => out.led_gpio = Some(val[0]),
+            TAG_LED_BRIGHTNESS if len == 1 => out.led_brightness = Some(val[0]),
+            TAG_OPTS if len == 2 => out.opts = Some(u16::from_be_bytes([val[0], val[1]])),
+            TAG_PRESENCE_TIMEOUT if len == 1 => out.presence_timeout = Some(val[0]),
+            TAG_PRODUCT_NAME => {
+                let end = val.iter().position(|b| *b == 0).unwrap_or(val.len());
+                out.product_name = Some(String::from_utf8_lossy(&val[..end]).to_string());
+            }
+            TAG_ENABLED_CURVES if len == 4 => {
+                out.curves = Some(u32::from_be_bytes([val[0], val[1], val[2], val[3]]));
+            }
+            TAG_LED_DRIVER if len == 1 => out.led_driver = Some(val[0]),
+            _ => {}
+        }
+    }
+    out
+}
+
 pub fn build_hsm_init_tlv(
     so_pin: &[u8],
     user_pin: &[u8],

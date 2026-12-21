@@ -137,9 +137,16 @@ export function PivPanel({
                       </span>
                       <span className="text-[var(--text-secondary)]">{s.label}</span>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+                    <span className="inline-flex items-center gap-1.5 text-right text-[11px] text-[var(--text-muted)]">
                       <StatusDot tone={s.hasCertificate ? 'success' : 'neutral'} />
-                      {s.hasCertificate ? `${s.certBytes} bytes` : '空'}
+                      {s.hasCertificate ? (
+                        <span>
+                          {s.subject ?? `${s.certBytes} bytes`}
+                          {s.notAfter ? ` · 到期 ${s.notAfter}` : ''}
+                        </span>
+                      ) : (
+                        '空'
+                      )}
                     </span>
                   </div>
                 ))}

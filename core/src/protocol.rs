@@ -37,6 +37,9 @@ pub enum RpcAction {
     GetSecureBootStatus {
         reader: String,
     },
+    ReadPhyConfig {
+        reader: String,
+    },
     EnableSecureBoot {
         reader: String,
         lock: bool,
@@ -217,6 +220,10 @@ pub enum RpcAction {
     FidoHidDeleteCredential {
         pin: String,
         credential_id_hex: String,
+    },
+    FidoHidSetPin {
+        current_pin: Option<String>,
+        new_pin: String,
     },
 }
 
@@ -452,6 +459,8 @@ pub struct PivSlotInfo {
     pub label: String,
     pub has_certificate: bool,
     pub cert_bytes: usize,
+    pub subject: Option<String>,
+    pub not_after: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

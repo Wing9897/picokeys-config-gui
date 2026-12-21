@@ -16,6 +16,7 @@ const ALLOWED_METHODS = new Set([
   'getDeviceInfo',
   'writePhyConfig',
   'getSecureBootStatus',
+  'readPhyConfig',
   'enableSecureBoot',
   'fidoReset',
   'hsmGetDetails',
@@ -53,6 +54,7 @@ const ALLOWED_METHODS = new Set([
   'fidoHidReset',
   'fidoHidListCredentials',
   'fidoHidDeleteCredential',
+  'fidoHidSetPin',
 ]);
 
 class RustCoreClient {

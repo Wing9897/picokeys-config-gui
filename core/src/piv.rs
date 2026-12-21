@@ -6,6 +6,7 @@ use crate::piv_crypto::{
 };
 use crate::protocol::{PivInfo, PivSlotInfo};
 use crate::tlv::find_ber_tlv;
+use crate::x509::parse_cert_summary;
 
 pub const AID_PIV: &[u8] = &[0xA0, 0x00, 0x00, 0x03, 0x08];
 
@@ -55,14 +56,21 @@ fn query_retries(card: &mut PicoCard, pin_ref: u8) -> Option<u8> {
     }
 }
 
-fn check_data_object(card: &mut PicoCard, tag: &[u8]) -> (bool, usize) {
+fn read_data_object(card: &mut PicoCard, tag: &[u8]) -> Option<Vec<u8>> {
     let mut apdu = Vec::with_capacity(7 + tag.len());
     apdu.extend_from_slice(&[0x00, INS_GET_DATA, 0x3F, 0xFF, (2 + tag.len()) as u8, 0x5C, tag.len() as u8]);
     apdu.extend_from_slice(tag);
 
     match card.transmit(&apdu) {
-        Ok((data, 0x9000)) if !data.is_empty() => (true, data.len()),
-        _ => (false, 0),
+        Ok((data, 0x9000)) if !data.is_empty() => Some(data),
+        _ => None,
+    }
+}
+
+fn check_data_object(card: &mut PicoCard, tag: &[u8]) -> (bool, usize) {
+    match read_data_object(card, tag) {
+        Some(data) => (true, data.len()),
+        None => (false, 0),
     }
 }
 
@@ -76,12 +84,18 @@ pub fn get_piv_info(card: &mut PicoCard) -> Result<PivInfo> {
 
     let mut slots = Vec::with_capacity(PIV_SLOTS.len());
     for (id, label, tag) in PIV_SLOTS {
-        let (has_cert, cert_size) = check_data_object(card, tag);
+        let data = read_data_object(card, tag);
+        let summary = data
+            .as_deref()
+            .and_then(|d| find_ber_tlv(d, 0x70, &[0x53]))
+            .and_then(parse_cert_summary);
         slots.push(PivSlotInfo {
             slot_id: (*id).to_string(),
             label: (*label).to_string(),
-            has_certificate: has_cert,
-            cert_bytes: cert_size,
+            has_certificate: data.is_some(),
+            cert_bytes: data.as_ref().map_or(0, Vec::len),
+            subject: summary.as_ref().map(|s| s.subject.clone()).filter(|s| !s.is_empty()),
+            not_after: summary.and_then(|s| s.not_after),
         });
     }
 

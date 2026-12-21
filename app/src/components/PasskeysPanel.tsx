@@ -9,6 +9,7 @@ interface PasskeysPanelProps {
   onHidReset: () => Promise<boolean>;
   onListCredentials: (pin: string) => Promise<PasskeyListResult | null>;
   onDeleteCredential: (pin: string, credentialIdHex: string) => Promise<boolean>;
+  onSetPin: (currentPin: string | null, newPin: string) => Promise<boolean>;
 }
 
 export function PasskeysPanel({
@@ -17,6 +18,7 @@ export function PasskeysPanel({
   onHidReset,
   onListCredentials,
   onDeleteCredential,
+  onSetPin,
 }: PasskeysPanelProps) {
   const [info, setInfo] = useState<FidoHidInfo | null>(null);
   const [loading, setLoading] = useState(false);
@@ -24,6 +26,9 @@ export function PasskeysPanel({
   const [pin, setPin] = useState('');
   const [credsResult, setCredsResult] = useState<PasskeyListResult | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  const [curPinInput, setCurPinInput] = useState('');
+  const [newPinInput, setNewPinInput] = useState('');
 
   const handleOpenWinSettings = () => {
     window.bokuNoKey?.openSecurityKeySettings?.().catch(() => {});
@@ -308,6 +313,59 @@ export function PasskeysPanel({
               )}
             </>
           )}
+        </Surface>
+      </section>
+
+      {/* FIDO2 PIN Management */}
+      <section className="space-y-2.5">
+        <SectionTitle>
+          <span className="inline-flex items-center">
+            {info.optionClientPin ? '變更 FIDO2 PIN' : '設定 FIDO2 PIN'}
+            <HelpTip text="直接透過 CTAP2.1 在本程式內建立或修改 FIDO2 PIN（長度至少 4 個字元）。" />
+          </span>
+        </SectionTitle>
+        <Surface className="p-5">
+          <div
+            className={`grid grid-cols-1 gap-2.5 ${
+              info.optionClientPin ? 'sm:grid-cols-[1fr_1fr_auto]' : 'sm:grid-cols-[1fr_auto]'
+            }`}
+          >
+            {info.optionClientPin && (
+              <TextInput
+                type="password"
+                value={curPinInput}
+                onChange={(e) => setCurPinInput(e.target.value)}
+                placeholder="目前 FIDO2 PIN"
+              />
+            )}
+            <TextInput
+              type="password"
+              value={newPinInput}
+              onChange={(e) => setNewPinInput(e.target.value)}
+              placeholder="新 FIDO2 PIN (至少 4 碼)"
+            />
+            <Button
+              variant="secondary"
+              disabled={
+                busy ||
+                newPinInput.length < 4 ||
+                (Boolean(info.optionClientPin) && !curPinInput)
+              }
+              onClick={async () => {
+                const ok = await onSetPin(
+                  info.optionClientPin ? curPinInput : null,
+                  newPinInput,
+                );
+                if (ok) {
+                  setCurPinInput('');
+                  setNewPinInput('');
+                  await load();
+                }
+              }}
+            >
+              {info.optionClientPin ? '變更 PIN' : '設定 PIN'}
+            </Button>
+          </div>
         </Surface>
       </section>
 

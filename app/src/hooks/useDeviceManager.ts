@@ -222,6 +222,11 @@ export function useDeviceManager() {
           '配置寫入成功，請重新插拔裝置以生效',
         );
       },
+      readPhyConfig: async (): Promise<PhyConfigPatch | null> => {
+        if (!selectedReader) return null;
+        const res = await runRpc((api) => api.readPhyConfig(selectedReader));
+        return res?.ok && res.data ? res.data.config : null;
+      },
       enableSecureBoot: async (lock: boolean) => {
         if (!selectedReader) return false;
         return runAction(
@@ -537,6 +542,12 @@ export function useDeviceManager() {
         return runAction(
           (api) => api.fidoHidDeleteCredential(pin, credentialIdHex),
           '已刪除該筆 Passkey',
+        );
+      },
+      fidoHidSetPin: async (currentPin: string | null, newPin: string) => {
+        return runAction(
+          (api) => api.fidoHidSetPin(currentPin, newPin),
+          currentPin ? 'FIDO2 PIN 已變更' : 'FIDO2 PIN 已設定',
         );
       },
     }),

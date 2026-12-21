@@ -186,6 +186,8 @@ export interface PivSlotInfo {
   label: string;
   hasCertificate: boolean;
   certBytes: number;
+  subject?: string | null;
+  notAfter?: string | null;
 }
 
 export interface PivInfo {
@@ -259,6 +261,7 @@ export interface BokuNoKeyApi {
   getDeviceInfo: (reader: string) => Promise<RpcResult<DeviceInfo>>;
   writePhyConfig: (reader: string, patch: PhyConfigPatch) => Promise<RpcResult<{ applied: boolean }>>;
   getSecureBootStatus: (reader: string) => Promise<RpcResult<SecureBootStatus>>;
+  readPhyConfig: (reader: string) => Promise<RpcResult<{ config: PhyConfigPatch; rawHex: string }>>;
   enableSecureBoot: (reader: string, lock: boolean) => Promise<RpcResult<{ locked: boolean; applied: boolean }>>;
   fidoReset: (reader: string) => Promise<RpcResult<{ reset: boolean }>>;
   hsmGetDetails: (reader: string) => Promise<RpcResult<HsmDetails>>;
@@ -373,6 +376,10 @@ export interface BokuNoKeyApi {
     pin: string,
     credentialIdHex: string,
   ) => Promise<RpcResult<{ deleted: boolean }>>;
+  fidoHidSetPin: (
+    currentPin: string | null,
+    newPin: string,
+  ) => Promise<RpcResult<{ updated: boolean }>>;
   setTitleBarTheme?: (color: string, symbolColor: string) => Promise<boolean>;
   openSecurityKeySettings?: () => Promise<boolean>;
   openExternalLink?: (url: string) => Promise<boolean>;

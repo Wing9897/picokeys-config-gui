@@ -431,9 +431,14 @@ fn generate_ephemeral_secret() -> Result<SecretKey> {
     }
 }
 
-/// Establish a CTAP2.1 Protocol 2 `pinUvAuthToken` with `cm` (0x04) permission.
-fn acquire_cm_token(dev: &HidDevice, cid: u32, pin: &str) -> Result<Vec<u8>> {
-    // 1. getKeyAgreement (subCmd = 0x02, protocol = 2)
+struct PinProtocol {
+    host_pk: PublicKey,
+    aes_key: [u8; 32],
+    hmac_key: [u8; 32],
+}
+
+/// CTAP2.1 PIN/UV Auth Protocol 2: getKeyAgreement + ECDH P-256 + HKDF-SHA256.
+fn negotiate_pin_protocol(dev: &HidDevice, cid: u32) -> Result<PinProtocol> {
     let mut ka_req = vec![CTAP2_CMD_CLIENT_PIN];
     ka_req.extend_from_slice(&cbor_encode(&CborValue::Map(vec![
         (CborValue::Integer(1.into()), CborValue::Integer(2.into())),
@@ -457,30 +462,41 @@ fn acquire_cm_token(dev: &HidDevice, cid: u32, pin: &str) -> Result<Vec<u8>> {
         .ok_or_else(|| anyhow!("裝置公鑰缺少 Y 座標"))?;
     let peer_pk = cose_ec2_public_key_from_bytes(&peer_x, &peer_y)?;
 
-    // 2. ECDH P-256 + HKDF-SHA256 (CTAP2.1 PIN/UV Auth Protocol 2)
     let host_sk = generate_ephemeral_secret()?;
     let host_pk = host_sk.public_key();
     let shared = diffie_hellman(host_sk.to_nonzero_scalar(), peer_pk.as_affine());
     let shared_x = shared.raw_secret_bytes();
     let salt = [0u8; 32];
-    let hmac_key = hkdf_sha256_32(&salt, shared_x.as_slice(), b"CTAP2 HMAC key");
-    let aes_key = hkdf_sha256_32(&salt, shared_x.as_slice(), b"CTAP2 AES key");
+    Ok(PinProtocol {
+        host_pk,
+        hmac_key: hkdf_sha256_32(&salt, shared_x.as_slice(), b"CTAP2 HMAC key"),
+        aes_key: hkdf_sha256_32(&salt, shared_x.as_slice(), b"CTAP2 AES key"),
+    })
+}
 
-    // 3. pinHashEnc = AES-256-CBC(aes_key, iv=0, SHA256(pin)[0..16])
-    let pin_hash = Sha256::digest(pin.as_bytes());
+/// AES-256-CBC with a random IV prepended (Protocol 2 `encrypt`).
+fn pin_protocol_encrypt(aes_key: &[u8; 32], plaintext: &[u8]) -> Result<Vec<u8>> {
     let mut iv = [0u8; 16];
     getrandom::getrandom(&mut iv).map_err(|e| anyhow!("無法產生隨機 IV: {}", e))?;
-    let pin_hash_ct = aes256_cbc_encrypt(&aes_key, &iv, &pin_hash[..16])?;
-    let mut pin_hash_enc = Vec::with_capacity(16 + pin_hash_ct.len());
-    pin_hash_enc.extend_from_slice(&iv);
-    pin_hash_enc.extend_from_slice(&pin_hash_ct);
+    let ct = aes256_cbc_encrypt(aes_key, &iv, plaintext)?;
+    let mut out = Vec::with_capacity(16 + ct.len());
+    out.extend_from_slice(&iv);
+    out.extend_from_slice(&ct);
+    Ok(out)
+}
 
-    // 4. getPinUvAuthTokenUsingPinWithPermissions (subCmd = 0x09, permissions = 0x04 cm)
+/// Establish a CTAP2.1 Protocol 2 `pinUvAuthToken` with `cm` (0x04) permission.
+fn acquire_cm_token(dev: &HidDevice, cid: u32, pin: &str) -> Result<Vec<u8>> {
+    let proto = negotiate_pin_protocol(dev, cid)?;
+    let pin_hash = Sha256::digest(pin.as_bytes());
+    let pin_hash_enc = pin_protocol_encrypt(&proto.aes_key, &pin_hash[..16])?;
+
+    // getPinUvAuthTokenUsingPinWithPermissions (subCmd = 0x09, permissions = 0x04 cm)
     let mut tok_req = vec![CTAP2_CMD_CLIENT_PIN];
     tok_req.extend_from_slice(&cbor_encode(&CborValue::Map(vec![
         (CborValue::Integer(1.into()), CborValue::Integer(2.into())), // protocol 2
         (CborValue::Integer(2.into()), CborValue::Integer(9.into())), // subCmd 9
-        (CborValue::Integer(3.into()), cose_ec2_map_from_pubkey(&host_pk)),
+        (CborValue::Integer(3.into()), cose_ec2_map_from_pubkey(&proto.host_pk)),
         (CborValue::Integer(6.into()), CborValue::Bytes(pin_hash_enc)),
         (CborValue::Integer(9.into()), CborValue::Integer(CM_PERMISSION.into())),
     ]))?);
@@ -497,8 +513,63 @@ fn acquire_cm_token(dev: &HidDevice, cid: u32, pin: &str) -> Result<Vec<u8>> {
         return Err(anyhow!("pinUvAuthToken 長度異常"));
     }
     let tok_iv: [u8; 16] = enc_token[..16].try_into().unwrap();
-    let _ = hmac_key; // Protocol 2 token itself is the HMAC key after decryption
-    aes256_cbc_decrypt(&aes_key, &tok_iv, &enc_token[16..])
+    aes256_cbc_decrypt(&proto.aes_key, &tok_iv, &enc_token[16..])
+}
+
+fn padded_new_pin(new_pin: &str) -> Result<[u8; 64]> {
+    let bytes = new_pin.as_bytes();
+    if new_pin.chars().count() < 4 {
+        return Err(anyhow!("新 PIN 長度至少需 4 個字元"));
+    }
+    if bytes.len() > 63 {
+        return Err(anyhow!("新 PIN 長度不可超過 63 位元組"));
+    }
+    let mut out = [0u8; 64];
+    out[..bytes.len()].copy_from_slice(bytes);
+    Ok(out)
+}
+
+/// Set (first time) or change the FIDO2 PIN. Pass `current_pin = None` when no PIN is set yet.
+pub fn set_or_change_pin(current_pin: Option<&str>, new_pin: &str) -> Result<()> {
+    let padded = padded_new_pin(new_pin)?;
+    let (dev, cid) = open_fido_session()?;
+    let proto = negotiate_pin_protocol(&dev, cid)?;
+    let new_pin_enc = pin_protocol_encrypt(&proto.aes_key, &padded)?;
+
+    let mut entries = vec![
+        (CborValue::Integer(1.into()), CborValue::Integer(2.into())),
+        (CborValue::Integer(3.into()), cose_ec2_map_from_pubkey(&proto.host_pk)),
+    ];
+
+    let auth_param;
+    match current_pin {
+        Some(cur) => {
+            let cur_hash = Sha256::digest(cur.as_bytes());
+            let pin_hash_enc = pin_protocol_encrypt(&proto.aes_key, &cur_hash[..16])?;
+            let mut msg = Vec::with_capacity(new_pin_enc.len() + pin_hash_enc.len());
+            msg.extend_from_slice(&new_pin_enc);
+            msg.extend_from_slice(&pin_hash_enc);
+            auth_param = hmac_sha256(&proto.hmac_key, &msg);
+            entries.push((CborValue::Integer(2.into()), CborValue::Integer(4.into())));
+            entries.push((CborValue::Integer(6.into()), CborValue::Bytes(pin_hash_enc)));
+        }
+        None => {
+            auth_param = hmac_sha256(&proto.hmac_key, &new_pin_enc);
+            entries.push((CborValue::Integer(2.into()), CborValue::Integer(3.into())));
+        }
+    }
+    entries.push((CborValue::Integer(4.into()), CborValue::Bytes(auth_param.to_vec())));
+    entries.push((CborValue::Integer(5.into()), CborValue::Bytes(new_pin_enc)));
+
+    let mut payload = vec![CTAP2_CMD_CLIENT_PIN];
+    payload.extend_from_slice(&cbor_encode(&CborValue::Map(entries))?);
+    let (status, _) = ctaphid_cbor(&dev, cid, &payload, 10000)?;
+    match status {
+        0x00 => Ok(()),
+        0x37 => Err(anyhow!("PIN 不符合裝置的長度或複雜度政策")),
+        0x34 => Err(anyhow!("FIDO2 PIN 已設定，請改用「變更 PIN」")),
+        other => Err(ctap2_error_msg(other, "設定 FIDO2 PIN")),
+    }
 }
 
 fn cm_request(

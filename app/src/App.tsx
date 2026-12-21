@@ -146,6 +146,7 @@ export function App() {
                     onHidReset={actions.fidoHidReset}
                     onListCredentials={actions.fidoHidListCredentials}
                     onDeleteCredential={actions.fidoHidDeleteCredential}
+                    onSetPin={actions.fidoHidSetPin}
                   />
                 )}
                 {activeTab === 'oath' && selectedReader && (
@@ -211,6 +212,7 @@ export function App() {
                     hasRescue={deviceInfo.hasRescue}
                     busy={busy}
                     onApply={actions.applyPhyConfig}
+                    onRead={actions.readPhyConfig}
                   />
                 )}
                 {activeTab === 'secureboot' && selectedReader && (

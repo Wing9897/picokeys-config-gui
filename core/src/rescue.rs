@@ -2,7 +2,7 @@ use anyhow::{Result, anyhow};
 
 use crate::apdu::{PicoCard, format_sw};
 use crate::protocol::{PhyConfigPatch, SecureBootStatus};
-use crate::tlv::serialize_phy_patch;
+use crate::tlv::{parse_phy_tlv, serialize_phy_patch};
 
 pub const AID_PICO_RESCUE: &[u8] = &[0xA0, 0x58, 0x3F, 0xC1, 0x9B, 0x7E, 0x4F, 0x21, 0x00];
 
@@ -72,6 +72,26 @@ pub fn write_phy_config(card: &mut PicoCard, patch: &PhyConfigPatch) -> Result<(
         return Err(anyhow!("寫入 PHY 配置失敗（SW={}）", format_sw(sw)));
     }
     Ok(())
+}
+
+pub fn read_phy_config(card: &mut PicoCard) -> Result<serde_json::Value> {
+    let (_, sw_sel) = card.select(AID_PICO_RESCUE)?;
+    if sw_sel != 0x9000 {
+        return Err(anyhow!(
+            "無法連線至 Pico Rescue 介面（SW={}）",
+            format_sw(sw_sel)
+        ));
+    }
+
+    let (data, sw) = card.transmit(&[0x80, INS_RESCUE_READ_INFO, 0x01, 0x00, 0x00])?;
+    if sw != 0x9000 {
+        return Err(anyhow!("此韌體不支援讀取 PHY 配置（SW={}）", format_sw(sw)));
+    }
+
+    Ok(serde_json::json!({
+        "config": parse_phy_tlv(&data),
+        "rawHex": hex::encode_upper(&data),
+    }))
 }
 
 pub fn get_secure_boot_status(card: &mut PicoCard) -> Result<SecureBootStatus> {

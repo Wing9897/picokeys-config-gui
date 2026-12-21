@@ -11,6 +11,7 @@ mod protocol;
 mod rescue;
 mod tlv;
 mod webccid;
+mod x509;
 
 use anyhow::Result;
 use serde::Serialize;
@@ -205,6 +206,7 @@ fn handle_action(action: RpcAction) -> (Result<Value>, Vec<ApduLogEntry>) {
             rescue::write_phy_config(card, &patch)?;
             Ok(json!({ "applied": true }))
         }),
+        RpcAction::ReadPhyConfig { reader } => with_card(&reader, rescue::read_phy_config),
         RpcAction::GetSecureBootStatus { reader } => {
             with_card(&reader, rescue::get_secure_boot_status)
         }
@@ -486,6 +488,14 @@ fn handle_action(action: RpcAction) -> (Result<Value>, Vec<ApduLogEntry>) {
         RpcAction::FidoHidListCredentials { pin } => (
             fido_hid::list_credentials(&pin)
                 .and_then(|v| serde_json::to_value(v).map_err(Into::into)),
+            Vec::new(),
+        ),
+        RpcAction::FidoHidSetPin {
+            current_pin,
+            new_pin,
+        } => (
+            fido_hid::set_or_change_pin(current_pin.as_deref(), &new_pin)
+                .map(|_| json!({ "updated": true })),
             Vec::new(),
         ),
         RpcAction::FidoHidDeleteCredential {

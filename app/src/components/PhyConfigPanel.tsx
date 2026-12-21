@@ -1,11 +1,21 @@
-import { useMemo, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { PhyConfigPatch } from '../types';
-import { Button, SectionTitle, SelectInput, Surface, Switch, TextInput } from './ui';
+import {
+  Button,
+  HelpTip,
+  SectionTitle,
+  SelectInput,
+  Surface,
+  Switch,
+  TextInput,
+} from './ui';
 
 interface PhyConfigPanelProps {
   hasRescue: boolean;
   busy: boolean;
   onApply: (patch: PhyConfigPatch) => Promise<boolean>;
+  onRead: () => Promise<PhyConfigPatch | null>;
 }
 
 const USB_PRESETS = [
@@ -27,7 +37,24 @@ const LED_DRIVERS = [
   { id: 'disabled', label: '停用 LED', driver: 0xff, defaultPin: null, customPin: false },
 ];
 
-export function PhyConfigPanel({ hasRescue, busy, onApply }: PhyConfigPanelProps) {
+export function PhyConfigPanel({ hasRescue, busy, onApply, onRead }: PhyConfigPanelProps) {
+  const [current, setCurrent] = useState<PhyConfigPatch | null>(null);
+  const [reading, setReading] = useState(false);
+
+  const loadCurrent = useCallback(async () => {
+    if (!hasRescue) return;
+    setReading(true);
+    try {
+      setCurrent(await onRead());
+    } finally {
+      setReading(false);
+    }
+  }, [hasRescue, onRead]);
+
+  useEffect(() => {
+    loadCurrent();
+  }, [loadCurrent]);
+
   const [editName, setEditName] = useState(false);
   const [productName, setProductName] = useState('');
 
@@ -177,6 +204,53 @@ export function PhyConfigPanel({ hasRescue, busy, onApply }: PhyConfigPanelProps
       <p className="text-xs leading-relaxed text-[var(--text-muted)]">
         開啟右側開關以修改指定項目，未開啟的欄位將完整保留裝置原有設定。寫入完成後請重新插拔裝置。
       </p>
+
+      <section className="space-y-2.5">
+        <SectionTitle>
+          <span className="inline-flex items-center">
+            目前裝置設定
+            <HelpTip text="直接從裝置讀回的硬體配置（唯讀），修改前可先確認現值。未設定的欄位代表使用韌體預設。" />
+          </span>
+        </SectionTitle>
+        <Surface className="space-y-3 p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] text-[var(--text-muted)]">由裝置即時讀取</span>
+            <Button variant="secondary" size="sm" onClick={loadCurrent} disabled={reading || busy}>
+              <RefreshCw className={`h-3.5 w-3.5 ${reading ? 'animate-spin' : ''}`} />
+              重新讀取
+            </Button>
+          </div>
+          {current ? (
+            <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-xs sm:grid-cols-3">
+              {[
+                {
+                  label: 'USB VID:PID',
+                  value:
+                    current.vid != null && current.pid != null
+                      ? `${current.vid.toString(16).toUpperCase().padStart(4, '0')}:${current.pid.toString(16).toUpperCase().padStart(4, '0')}`
+                      : '韌體預設',
+                },
+                { label: '產品名稱', value: current.productName ?? '韌體預設' },
+                { label: 'LED 驅動', value: current.ledDriver != null ? String(current.ledDriver) : '韌體預設' },
+                { label: 'LED GPIO', value: current.ledGpio != null ? String(current.ledGpio) : '韌體預設' },
+                { label: 'LED 亮度', value: current.ledBrightness != null ? String(current.ledBrightness) : '韌體預設' },
+                { label: '行為旗標', value: current.opts != null ? `0x${current.opts.toString(16).toUpperCase().padStart(4, '0')}` : '韌體預設' },
+                { label: '觸摸逾時', value: current.presenceTimeout != null ? `${current.presenceTimeout} 秒` : '韌體預設' },
+                { label: '橢圓曲線', value: current.curves != null ? `0x${current.curves.toString(16).toUpperCase()}` : '韌體預設' },
+              ].map((row) => (
+                <div key={row.label}>
+                  <div className="text-[11px] text-[var(--text-muted)]">{row.label}</div>
+                  <div className="mt-0.5 font-mono font-medium text-[var(--text-primary)]">{row.value}</div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-xs text-[var(--text-muted)]">
+              {reading ? '讀取中…' : '此韌體不支援讀回或讀取失敗。'}
+            </div>
+          )}
+        </Surface>
+      </section>
 
       <section className="space-y-2.5">
         <SectionTitle>USB 身份</SectionTitle>

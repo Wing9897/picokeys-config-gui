@@ -10,6 +10,7 @@ const api: BokuNoKeyApi = {
   getDeviceInfo: (reader) => invoke('getDeviceInfo', { reader }),
   writePhyConfig: (reader, patch: PhyConfigPatch) => invoke('writePhyConfig', { reader, patch }),
   getSecureBootStatus: (reader) => invoke('getSecureBootStatus', { reader }),
+  readPhyConfig: (reader) => invoke('readPhyConfig', { reader }),
   enableSecureBoot: (reader, lock) => invoke('enableSecureBoot', { reader, lock }),
   fidoReset: (reader) => invoke('fidoReset', { reader }),
   hsmGetDetails: (reader) => invoke('hsmGetDetails', { reader }),
@@ -57,6 +58,7 @@ const api: BokuNoKeyApi = {
   fidoHidListCredentials: (pin) => invoke('fidoHidListCredentials', { pin }),
   fidoHidDeleteCredential: (pin, credentialIdHex) =>
     invoke('fidoHidDeleteCredential', { pin, credentialIdHex }),
+  fidoHidSetPin: (currentPin, newPin) => invoke('fidoHidSetPin', { currentPin, newPin }),
   setTitleBarTheme: (color, symbolColor) =>
     ipcRenderer.invoke('ui:setTitleBar', { color, symbolColor }) as Promise<boolean>,
   openSecurityKeySettings: () =>
