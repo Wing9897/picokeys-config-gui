@@ -512,7 +512,9 @@ fn acquire_cm_token(dev: &HidDevice, cid: u32, pin: &str) -> Result<Vec<u8>> {
     if enc_token.len() < 32 {
         return Err(anyhow!("pinUvAuthToken 長度異常"));
     }
-    let tok_iv: [u8; 16] = enc_token[..16].try_into().unwrap();
+    let tok_iv: [u8; 16] = enc_token[..16]
+        .try_into()
+        .map_err(|_| anyhow!("pinUvAuthToken IV 長度異常"))?;
     aes256_cbc_decrypt(&proto.aes_key, &tok_iv, &enc_token[16..])
 }
 

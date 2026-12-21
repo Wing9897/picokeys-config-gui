@@ -513,8 +513,12 @@ fn process_line(line: &str) -> RpcResponse {
     let req: RpcRequest = match serde_json::from_str(line) {
         Ok(r) => r,
         Err(e) => {
+            let fallback_id = serde_json::from_str::<Value>(line)
+                .ok()
+                .and_then(|v| v.get("id").and_then(|id| id.as_str()).map(String::from))
+                .unwrap_or_else(|| "unknown".to_string());
             return RpcResponse {
-                id: "unknown".to_string(),
+                id: fallback_id,
                 ok: false,
                 data: None,
                 error: Some(format!("無效的 JSON 請求: {}", e)),
@@ -580,6 +584,14 @@ mod tests {
         let resp = process_line("{not-json");
         assert!(!resp.ok);
         assert_eq!(resp.id, "unknown");
+        assert!(resp.error.unwrap().contains("無效的 JSON 請求"));
+    }
+
+    #[test]
+    fn test_process_line_preserves_id_on_param_error() {
+        let resp = process_line(r#"{"id":"req-99","method":"hsmInitialize","params":{}}"#);
+        assert!(!resp.ok);
+        assert_eq!(resp.id, "req-99");
         assert!(resp.error.unwrap().contains("無效的 JSON 請求"));
     }
 }

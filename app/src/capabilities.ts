@@ -1,3 +1,4 @@
+import type { Lang } from './i18n';
 import type { DeviceInfo } from './types';
 
 export type NavId =
@@ -100,7 +101,10 @@ export interface FeatureAvailability {
 export function getFeatureAvailability(
   id: NavId,
   info: DeviceInfo | null,
+  lang: Lang = 'zh',
 ): FeatureAvailability {
+  const tr = (zh: string, en: string) => (lang === 'en' ? en : zh);
+
   if (id === 'chips' || id === 'about') {
     return { enabled: true };
   }
@@ -108,7 +112,7 @@ export function getFeatureAvailability(
   if (!info) {
     return {
       enabled: false,
-      reason: '請先連接 Pico Key 裝置',
+      reason: tr('請先連接 Pico Key 裝置', 'Connect a Pico Key device first'),
     };
   }
 
@@ -125,54 +129,56 @@ export function getFeatureAvailability(
       if (info.hasFido) {
         return {
           enabled: true,
-          shortTag: '需權限',
-          reason:
+          shortTag: tr('需權限', 'Admin'),
+          reason: tr(
             '已偵測到 FIDO 裝置，但尚未取得 USB HID (0xF1D0) 直接存取權；點擊進入查看解決方式或開啟系統安全金鑰設定',
+            'FIDO device detected, but direct USB HID (0xF1D0) access requires elevation; click to view options or open system security key settings',
+          ),
         };
       }
       return {
         enabled: false,
-        shortTag: '無 FIDO',
-        reason: '目前韌體未包含 FIDO2 / Passkeys 模組',
+        shortTag: tr('無 FIDO', 'No FIDO'),
+        reason: tr('目前韌體未包含 FIDO2 / Passkeys 模組', 'Current firmware does not include FIDO2 / Passkeys'),
       };
     case 'oath':
       return info.hasOath
         ? { enabled: true }
         : {
             enabled: false,
-            shortTag: '無模組',
-            reason: '目前韌體未包含 OATH (YKOATH) 模組',
+            shortTag: tr('無模組', 'N/A'),
+            reason: tr('目前韌體未包含 OATH (YKOATH) 模組', 'Current firmware does not include OATH (YKOATH)'),
           };
     case 'hsm':
       return info.hasHsm
         ? { enabled: true }
         : {
             enabled: false,
-            shortTag: '非 HSM',
-            reason: '目前韌體不是 Pico HSM / SmartCard-HSM',
+            shortTag: tr('非 HSM', 'Non-HSM'),
+            reason: tr('目前韌體不是 Pico HSM / SmartCard-HSM', 'Current firmware is not Pico HSM / SmartCard-HSM'),
           };
     case 'piv':
       return info.hasPiv
         ? { enabled: true }
         : {
             enabled: false,
-            shortTag: '無模組',
-            reason: '目前韌體未包含 PIV Smart Card 模組',
+            shortTag: tr('無模組', 'N/A'),
+            reason: tr('目前韌體未包含 PIV Smart Card 模組', 'Current firmware does not include PIV Smart Card'),
           };
     case 'openpgp':
       return info.hasOpenpgp
         ? { enabled: true }
         : {
             enabled: false,
-            shortTag: '無模組',
-            reason: '目前韌體未包含 OpenPGP Card 模組',
+            shortTag: tr('無模組', 'N/A'),
+            reason: tr('目前韌體未包含 OpenPGP Card 模組', 'Current firmware does not include OpenPGP Card'),
           };
     case 'secureboot':
       if (!info.hasRescue) {
         return {
           enabled: false,
-          shortTag: '無介面',
-          reason: '此裝置未提供 Pico Rescue 介面',
+          shortTag: tr('無介面', 'No Rescue'),
+          reason: tr('此裝置未提供 Pico Rescue 介面', 'Device does not expose the Pico Rescue interface'),
         };
       }
       if (chip.secureBootSupport === 'rescue') {
@@ -181,32 +187,38 @@ export function getFeatureAvailability(
       if (chip.secureBootSupport === 'efuse') {
         return {
           enabled: true,
-          shortTag: '僅 RP2350',
-          reason: chip.secureBootSummary,
+          shortTag: tr('僅 RP2350', 'RP2350 only'),
+          reason: tr(
+            chip.secureBootSummary,
+            'Uses chip eFuse Secure Boot (configure via esptool; one-click Rescue enable is RP2350 only)',
+          ),
         };
       }
       return {
         enabled: true,
-        shortTag: '不支援',
-        reason: chip.secureBootSummary,
+        shortTag: tr('不支援', 'Unsupported'),
+        reason: tr(
+          chip.secureBootSummary,
+          'Hardware Secure Boot is not supported on this chip',
+        ),
       };
     case 'phy':
       return info.hasRescue
         ? { enabled: true }
         : {
             enabled: false,
-            shortTag: '無介面',
-            reason: '此裝置未提供 Pico Rescue 配置介面',
+            shortTag: tr('無介面', 'No Rescue'),
+            reason: tr('此裝置未提供 Pico Rescue 配置介面', 'Device does not expose the Pico Rescue interface'),
           };
     case 'reset':
       return info.hasFido
         ? { enabled: true }
         : {
             enabled: false,
-            shortTag: '非 FIDO',
+            shortTag: tr('非 FIDO', 'Non-FIDO'),
             reason: info.hasHsm
-              ? 'Pico HSM 請於「HSM 金鑰 → 進階與初始化」重置'
-              : '目前韌體不支援 FIDO 出廠重置',
+              ? tr('Pico HSM 請於「HSM 金鑰 → 進階與初始化」重置', 'For Pico HSM, reset under HSM → Advanced & Init')
+              : tr('目前韌體不支援 FIDO 出廠重置', 'Current firmware does not support FIDO factory reset'),
           };
   }
 }

@@ -64,7 +64,7 @@ interface FeatureSidebarProps {
 }
 
 export function FeatureSidebar({ deviceInfo, activeTab, onSelectTab }: FeatureSidebarProps) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const chip = deviceInfo ? getChipProfile(deviceInfo.platform) : null;
 
   return (
@@ -78,7 +78,7 @@ export function FeatureSidebar({ deviceInfo, activeTab, onSelectTab }: FeatureSi
 
             {group.items.map((item) => {
               const Icon = item.icon;
-              const avail = getFeatureAvailability(item.id, deviceInfo);
+              const avail = getFeatureAvailability(item.id, deviceInfo, lang);
               const active = activeTab === item.id && avail.enabled;
               const label = t(item.labelKey);
 

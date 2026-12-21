@@ -455,35 +455,27 @@ pub fn hsm_delete_object(card: &mut PicoCard, file_id_hex: &str) -> Result<()> {
     Ok(())
 }
 
+fn push_hex_tlv(out: &mut Vec<u8>, tag: u8, hex_str: &str) -> Result<()> {
+    let bytes = hex::decode(hex_str).map_err(|e| anyhow!("內部曲線參數解碼失敗: {}", e))?;
+    out.push(tag);
+    push_ber_len(out, bytes.len());
+    out.extend_from_slice(&bytes);
+    Ok(())
+}
+
 fn build_hsm_keygen_payload(algorithm: &str) -> Result<Vec<u8>> {
     let mut pub_key_do = Vec::new();
     match algorithm.to_ascii_uppercase().as_str() {
         "ECC-P256" | "SECP256R1" | "P256" => {
-            // id-TA-ECDSA-SHA-256
+            // id-TA-ECDSA-SHA-256 + secp256r1 (NIST P-256) explicit domain parameters
             pub_key_do.extend_from_slice(&[
                 0x06, 0x0A, 0x04, 0x00, 0x7F, 0x00, 0x07, 0x02, 0x02, 0x02, 0x02, 0x03,
             ]);
-            // secp256r1 (NIST P-256) explicit domain parameters (BSI TR-03110 / SmartCard-HSM)
-            pub_key_do.extend_from_slice(&[0x81, 0x20]);
-            pub_key_do.extend_from_slice(&hex::decode(
-                "FFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFF",
-            ).unwrap());
-            pub_key_do.extend_from_slice(&[0x82, 0x20]);
-            pub_key_do.extend_from_slice(&hex::decode(
-                "FFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFC",
-            ).unwrap());
-            pub_key_do.extend_from_slice(&[0x83, 0x20]);
-            pub_key_do.extend_from_slice(&hex::decode(
-                "5AC635D8AA3A93E7B3EBBD55769886BC651D06B0CC53B0F63BCE3C3E27D2604B",
-            ).unwrap());
-            pub_key_do.extend_from_slice(&[0x84, 0x41]);
-            pub_key_do.extend_from_slice(&hex::decode(
-                "046B17D1F2E12C4247F8BCE6E563A440F277037D812DEB33A0F4A13945D898C2964FE342E2FE1A7F9B8EE7EB4A7C0F9E162BCE33576B315ECECBB6406837BF51F5",
-            ).unwrap());
-            pub_key_do.extend_from_slice(&[0x85, 0x20]);
-            pub_key_do.extend_from_slice(&hex::decode(
-                "FFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551",
-            ).unwrap());
+            push_hex_tlv(&mut pub_key_do, 0x81, "FFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFF")?;
+            push_hex_tlv(&mut pub_key_do, 0x82, "FFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFC")?;
+            push_hex_tlv(&mut pub_key_do, 0x83, "5AC635D8AA3A93E7B3EBBD55769886BC651D06B0CC53B0F63BCE3C3E27D2604B")?;
+            push_hex_tlv(&mut pub_key_do, 0x84, "046B17D1F2E12C4247F8BCE6E563A440F277037D812DEB33A0F4A13945D898C2964FE342E2FE1A7F9B8EE7EB4A7C0F9E162BCE33576B315ECECBB6406837BF51F5")?;
+            push_hex_tlv(&mut pub_key_do, 0x85, "FFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551")?;
             pub_key_do.extend_from_slice(&[0x87, 0x01, 0x01]);
         }
         "ECC-P384" | "SECP384R1" | "P384" => {
@@ -491,26 +483,11 @@ fn build_hsm_keygen_payload(algorithm: &str) -> Result<Vec<u8>> {
             pub_key_do.extend_from_slice(&[
                 0x06, 0x0A, 0x04, 0x00, 0x7F, 0x00, 0x07, 0x02, 0x02, 0x02, 0x02, 0x04,
             ]);
-            pub_key_do.extend_from_slice(&[0x81, 0x30]);
-            pub_key_do.extend_from_slice(&hex::decode(
-                "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFFFF0000000000000000FFFFFFFF",
-            ).unwrap());
-            pub_key_do.extend_from_slice(&[0x82, 0x30]);
-            pub_key_do.extend_from_slice(&hex::decode(
-                "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFFFF0000000000000000FFFFFFFC",
-            ).unwrap());
-            pub_key_do.extend_from_slice(&[0x83, 0x30]);
-            pub_key_do.extend_from_slice(&hex::decode(
-                "B3312FA7E23EE7E4988E056BE3F82D19181D9C6EFE8141120314088F5013875AC656398D8A2ED19D2A85C8EDD3EC2AEF",
-            ).unwrap());
-            pub_key_do.extend_from_slice(&[0x84, 0x61]);
-            pub_key_do.extend_from_slice(&hex::decode(
-                "04AA87CA22BE8B05378EB1C71EF320AD746E1D3B628BA79B9859F741E082542A385502F25DBF55296C3A545E3872760AB73617DE4A96262C6F5D9E98BF9292DC29F8F41DBD289A147CE9DA3113B5F0B8C00A60B1CE1D7E819D7A431D7C90EA0E5F",
-            ).unwrap());
-            pub_key_do.extend_from_slice(&[0x85, 0x30]);
-            pub_key_do.extend_from_slice(&hex::decode(
-                "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFC7634D81F4372DDF581A0DB248B0A77AECEC196ACCC52973",
-            ).unwrap());
+            push_hex_tlv(&mut pub_key_do, 0x81, "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFFFF0000000000000000FFFFFFFF")?;
+            push_hex_tlv(&mut pub_key_do, 0x82, "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFFFF0000000000000000FFFFFFFC")?;
+            push_hex_tlv(&mut pub_key_do, 0x83, "B3312FA7E23EE7E4988E056BE3F82D19181D9C6EFE8141120314088F5013875AC656398D8A2ED19D2A85C8EDD3EC2AEF")?;
+            push_hex_tlv(&mut pub_key_do, 0x84, "04AA87CA22BE8B05378EB1C71EF320AD746E1D3B628BA79B9859F741E082542A385502F25DBF55296C3A545E3872760AB73617DE4A96262C6F5D9E98BF9292DC29F8F41DBD289A147CE9DA3113B5F0B8C00A60B1CE1D7E819D7A431D7C90EA0E5F")?;
+            push_hex_tlv(&mut pub_key_do, 0x85, "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFC7634D81F4372DDF581A0DB248B0A77AECEC196ACCC52973")?;
             pub_key_do.extend_from_slice(&[0x87, 0x01, 0x01]);
         }
         "ECC-K256" | "SECP256K1" => {
@@ -518,26 +495,11 @@ fn build_hsm_keygen_payload(algorithm: &str) -> Result<Vec<u8>> {
             pub_key_do.extend_from_slice(&[
                 0x06, 0x0A, 0x04, 0x00, 0x7F, 0x00, 0x07, 0x02, 0x02, 0x02, 0x02, 0x03,
             ]);
-            pub_key_do.extend_from_slice(&[0x81, 0x20]);
-            pub_key_do.extend_from_slice(&hex::decode(
-                "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F",
-            ).unwrap());
-            pub_key_do.extend_from_slice(&[0x82, 0x20]);
-            pub_key_do.extend_from_slice(&hex::decode(
-                "0000000000000000000000000000000000000000000000000000000000000000",
-            ).unwrap());
-            pub_key_do.extend_from_slice(&[0x83, 0x20]);
-            pub_key_do.extend_from_slice(&hex::decode(
-                "0000000000000000000000000000000000000000000000000000000000000007",
-            ).unwrap());
-            pub_key_do.extend_from_slice(&[0x84, 0x41]);
-            pub_key_do.extend_from_slice(&hex::decode(
-                "0479BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8",
-            ).unwrap());
-            pub_key_do.extend_from_slice(&[0x85, 0x20]);
-            pub_key_do.extend_from_slice(&hex::decode(
-                "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141",
-            ).unwrap());
+            push_hex_tlv(&mut pub_key_do, 0x81, "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F")?;
+            push_hex_tlv(&mut pub_key_do, 0x82, "0000000000000000000000000000000000000000000000000000000000000000")?;
+            push_hex_tlv(&mut pub_key_do, 0x83, "0000000000000000000000000000000000000000000000000000000000000007")?;
+            push_hex_tlv(&mut pub_key_do, 0x84, "0479BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8")?;
+            push_hex_tlv(&mut pub_key_do, 0x85, "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141")?;
             pub_key_do.extend_from_slice(&[0x87, 0x01, 0x01]);
         }
         "RSA-2048" | "RSA2048" => {

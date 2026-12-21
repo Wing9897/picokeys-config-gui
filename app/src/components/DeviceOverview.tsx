@@ -11,7 +11,7 @@ interface DeviceOverviewProps {
 }
 
 export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverviewProps) {
-  const { tr } = useI18n();
+  const { lang, tr } = useI18n();
   const isWebCcid = info.reader.startsWith('webccid::');
   const ccidChannel = isWebCcid ? 'WebCCID (WinUSB)' : 'PC/SC';
   const chip = getChipProfile(info.platform);
@@ -90,56 +90,60 @@ export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverview
       {info.hasHsm && hsmDetails && (
         <Surface className="grid grid-cols-2 divide-x divide-[var(--divider)] sm:grid-cols-4">
           <div className="p-4">
-            <div className="text-[11px] text-[var(--text-muted)]">HSM 狀態</div>
+            <div className="text-[11px] text-[var(--text-muted)]">{tr('HSM 狀態', 'HSM Status')}</div>
             <div className="mt-1.5 flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
               <StatusDot tone={hsmDetails.initialized ? 'success' : 'warning'} />
-              {hsmDetails.initialized ? '已初始化' : '未初始化'}
+              {hsmDetails.initialized ? tr('已初始化', 'Initialized') : tr('未初始化', 'Uninitialized')}
             </div>
           </div>
           <div className="p-4">
             <div className="text-[11px] text-[var(--text-muted)]">User PIN</div>
             <div className="mt-1.5 text-xs font-semibold text-[var(--text-primary)]">
               {hsmDetails.userPin.state === 'blocked'
-                ? '已鎖定'
+                ? tr('已鎖定', 'Blocked')
                 : hsmDetails.userPin.retriesRemaining != null
-                  ? `剩餘 ${hsmDetails.userPin.retriesRemaining} 次`
+                  ? tr(`剩餘 ${hsmDetails.userPin.retriesRemaining} 次`, `${hsmDetails.userPin.retriesRemaining} retries left`)
                   : hsmDetails.userPin.state}
             </div>
           </div>
           <div className="p-4">
-            <div className="text-[11px] text-[var(--text-muted)]">儲存物件</div>
+            <div className="text-[11px] text-[var(--text-muted)]">{tr('儲存物件', 'Objects')}</div>
             <div className="mt-1.5 font-mono text-xs font-semibold tabular-nums text-[var(--text-primary)]">
-              {hsmDetails.objects.length} 項
+              {tr(`${hsmDetails.objects.length} 項`, `${hsmDetails.objects.length} items`)}
             </div>
           </div>
           <div className="p-4">
-            <div className="text-[11px] text-[var(--text-muted)]">DKEK 備份域</div>
+            <div className="text-[11px] text-[var(--text-muted)]">{tr('DKEK 備份域', 'DKEK Domain')}</div>
             <div className="mt-1.5 font-mono text-xs font-semibold tabular-nums text-[var(--text-primary)]">
               {hsmDetails.dkek.available
-                ? `${hsmDetails.dkek.totalShares - hsmDetails.dkek.missingShares}/${hsmDetails.dkek.totalShares} 份`
-                : '未啟用'}
+                ? tr(
+                    `${hsmDetails.dkek.totalShares - hsmDetails.dkek.missingShares}/${hsmDetails.dkek.totalShares} 份`,
+                    `${hsmDetails.dkek.totalShares - hsmDetails.dkek.missingShares}/${hsmDetails.dkek.totalShares} shares`,
+                  )
+                : tr('未啟用', 'Disabled')}
             </div>
           </div>
         </Surface>
       )}
 
-      {/* Feature Support Matrix Table */}
+      {/* Feature Support Matrix */}
       <section className="space-y-2.5">
         <SectionTitle>{tr('功能支援總表', 'Feature Support')}</SectionTitle>
         <Surface className="overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Wide view: 4-column table */}
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[var(--divider)] bg-[var(--bg-input)] text-[11px] text-[var(--text-muted)]">
                 <tr>
-                  <th className="px-4 py-2.5 font-medium">{tr('功能模組', 'Module')}</th>
-                  <th className="px-4 py-2.5 font-medium">{tr('通訊通道', 'Transport')}</th>
-                  <th className="px-4 py-2.5 font-medium">{tr('狀態', 'Status')}</th>
-                  <th className="px-4 py-2.5 font-medium">{tr('說明', 'Notes')}</th>
+                  <th className="whitespace-nowrap px-4 py-2.5 font-medium">{tr('功能模組', 'Module')}</th>
+                  <th className="whitespace-nowrap px-4 py-2.5 font-medium">{tr('通訊通道', 'Transport')}</th>
+                  <th className="whitespace-nowrap px-4 py-2.5 font-medium">{tr('狀態', 'Status')}</th>
+                  <th className="whitespace-nowrap px-4 py-2.5 font-medium">{tr('說明', 'Notes')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--divider)]">
                 {matrixItems.map((item) => {
-                  const avail = getFeatureAvailability(item.id, info);
+                  const avail = getFeatureAvailability(item.id, info, lang);
                   const limited = avail.enabled && Boolean(avail.shortTag);
                   return (
                     <tr
@@ -184,6 +188,53 @@ export function DeviceOverview({ info, hsmDetails, onJumpToTab }: DeviceOverview
                 })}
               </tbody>
             </table>
+          </div>
+
+          {/* Narrow view: compact stacked rows (no horizontal clipping) */}
+          <div className="divide-y divide-[var(--divider)] md:hidden">
+            {matrixItems.map((item) => {
+              const avail = getFeatureAvailability(item.id, info, lang);
+              const limited = avail.enabled && Boolean(avail.shortTag);
+              return (
+                <div
+                  key={item.id}
+                  onClick={() => avail.enabled && onJumpToTab(item.id)}
+                  className={`space-y-1.5 px-4 py-3 text-xs transition ${
+                    avail.enabled
+                      ? 'cursor-pointer hover:bg-[var(--bg-surface-hover)]'
+                      : 'opacity-55'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center font-medium text-[var(--text-primary)]">
+                      {item.label}
+                      <HelpTip text={item.help} />
+                    </span>
+                    <span
+                      className={`inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium ${
+                        limited
+                          ? 'text-amber-500'
+                          : avail.enabled
+                            ? 'text-emerald-600'
+                            : 'text-[var(--text-muted)]'
+                      }`}
+                    >
+                      <StatusDot
+                        tone={limited ? 'warning' : avail.enabled ? 'success' : 'neutral'}
+                      />
+                      {limited ? avail.shortTag : avail.enabled ? tr('可用', 'Ready') : avail.shortTag ?? tr('不支援', 'N/A')}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[var(--text-muted)]">
+                    <span className="font-mono">{item.channel}</span>
+                    <span className="opacity-40">·</span>
+                    <span className="text-[var(--text-secondary)]">
+                      {limited ? avail.reason : avail.enabled ? tr('點擊管理', 'Click to manage') : avail.reason}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </Surface>
       </section>

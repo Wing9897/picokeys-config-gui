@@ -45,7 +45,7 @@ export function TopBar({
 }: TopBarProps) {
   const [devMenuOpen, setDevMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const { lang, setLang, t } = useI18n();
+  const { lang, setLang, t, tr } = useI18n();
 
   const devMenuRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<HTMLDivElement>(null);
@@ -137,11 +137,11 @@ export function TopBar({
           {devMenuOpen && (
             <div className="absolute top-10 left-0 w-72 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-1.5 shadow-xl">
               <div className="px-2.5 py-1.5 text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
-                已連接裝置 ({devices.length})
+                {tr(`已連接裝置 (${devices.length})`, `Connected Devices (${devices.length})`)}
               </div>
               {devices.length === 0 ? (
                 <div className="px-2.5 py-4 text-center text-xs text-[var(--text-muted)]">
-                  尚未偵測到 Pico Key 裝置
+                  {tr('尚未偵測到 Pico Key 裝置', 'No Pico Key detected')}
                 </div>
               ) : (
                 <div className="space-y-0.5">
@@ -171,7 +171,7 @@ export function TopBar({
                         <div className="min-w-0 flex-1">
                           <div className="truncate text-xs font-medium">{dev.productType}</div>
                           <div className="truncate font-mono text-[10px] text-[var(--text-muted)]">
-                            {dev.platform ?? '未知'}
+                            {dev.platform ?? tr('未知', 'Unknown')}
                             {dev.version ? ` · v${dev.version}` : ''}
                             {dev.serial ? ` · SN ${dev.serial}` : ''}
                           </div>
@@ -192,7 +192,7 @@ export function TopBar({
         <button
           type="button"
           onClick={() => setSettingsOpen((v) => !v)}
-          title="系統設定"
+          title={tr('系統設定', 'Settings')}
           className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition ${
             settingsOpen
               ? 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]'

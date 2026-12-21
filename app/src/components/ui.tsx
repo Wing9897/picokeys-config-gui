@@ -9,6 +9,7 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
+import { useI18n } from '../i18n';
 
 interface SwitchProps {
   checked: boolean;
@@ -165,12 +166,22 @@ interface CopyButtonProps {
 
 export function CopyButton({
   text,
-  label = '複製',
-  copiedLabel = '已複製',
+  label,
+  copiedLabel,
   variant = 'ghost',
   size = 'sm',
 }: CopyButtonProps) {
+  const { tr } = useI18n();
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resolvedLabel = label ?? tr('複製', 'Copy');
+  const resolvedCopiedLabel = copiedLabel ?? tr('已複製', 'Copied');
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   return (
     <Button
@@ -179,7 +190,8 @@ export function CopyButton({
       onClick={() => {
         navigator.clipboard?.writeText(text);
         setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
+        if (timerRef.current) clearTimeout(timerRef.current);
+        timerRef.current = setTimeout(() => setCopied(false), 1500);
       }}
     >
       {copied ? (
@@ -187,7 +199,7 @@ export function CopyButton({
       ) : (
         <Copy className="h-3.5 w-3.5" />
       )}
-      {copied ? copiedLabel : label}
+      {copied ? resolvedCopiedLabel : resolvedLabel}
     </Button>
   );
 }
@@ -197,6 +209,7 @@ interface HelpTipProps {
 }
 
 export function HelpTip({ text }: HelpTipProps) {
+  const { tr } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -227,7 +240,7 @@ export function HelpTip({ text }: HelpTipProps) {
     >
       <button
         type="button"
-        aria-label="說明"
+        aria-label={tr('說明', 'Help')}
         onClick={(e) => {
           e.stopPropagation();
           setOpen((v) => !v);

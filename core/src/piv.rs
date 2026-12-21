@@ -208,12 +208,11 @@ fn mgmt_alg_id(key: &[u8]) -> Result<(u8, usize)> {
 }
 
 fn encrypt_mgmt_block(key: &[u8], block: &[u8]) -> Result<Vec<u8>> {
+    if let Ok(k) = <&[u8; 24]>::try_from(key) {
+        let b: &[u8; 8] = block.try_into().map_err(|_| anyhow!("3DES 區塊長度錯誤"))?;
+        return Ok(tdes_encrypt_block(k, b).to_vec());
+    }
     match key.len() {
-        24 => {
-            let k: &[u8; 24] = key.try_into().unwrap();
-            let b: &[u8; 8] = block.try_into().map_err(|_| anyhow!("3DES 區塊長度錯誤"))?;
-            Ok(tdes_encrypt_block(k, b).to_vec())
-        }
         16 | 32 => {
             let b: &[u8; 16] = block.try_into().map_err(|_| anyhow!("AES 區塊長度錯誤"))?;
             Ok(aes_encrypt_block(key, b).to_vec())
@@ -223,12 +222,11 @@ fn encrypt_mgmt_block(key: &[u8], block: &[u8]) -> Result<Vec<u8>> {
 }
 
 fn decrypt_mgmt_block(key: &[u8], block: &[u8]) -> Result<Vec<u8>> {
+    if let Ok(k) = <&[u8; 24]>::try_from(key) {
+        let b: &[u8; 8] = block.try_into().map_err(|_| anyhow!("3DES 區塊長度錯誤"))?;
+        return Ok(tdes_decrypt_block(k, b).to_vec());
+    }
     match key.len() {
-        24 => {
-            let k: &[u8; 24] = key.try_into().unwrap();
-            let b: &[u8; 8] = block.try_into().map_err(|_| anyhow!("3DES 區塊長度錯誤"))?;
-            Ok(tdes_decrypt_block(k, b).to_vec())
-        }
         16 | 32 => {
             let b: &[u8; 16] = block.try_into().map_err(|_| anyhow!("AES 區塊長度錯誤"))?;
             Ok(aes_decrypt_block(key, b).to_vec())

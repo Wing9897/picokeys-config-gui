@@ -233,7 +233,13 @@ impl WebCcidCard {
             }
 
             // Read remaining chunks if response spans multiple USB transfers
-            let expected_total = 10 + data_len;
+            const MAX_CCID_PAYLOAD: usize = 65536;
+            if data_len > MAX_CCID_PAYLOAD {
+                return Err(anyhow!("WebCCID 回應長度異常 ({} bytes)", data_len));
+            }
+            let expected_total = 10usize
+                .checked_add(data_len)
+                .ok_or_else(|| anyhow!("WebCCID 回應長度溢位"))?;
             while buf.len() < expected_total {
                 let more = block_on(self.interface.bulk_in(self.ep_in, RequestBuffer::new(4096)));
                 more.status

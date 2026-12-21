@@ -127,6 +127,7 @@ class RustCoreClient {
     });
 
     child.on('exit', (code, signal) => {
+      if (this.proc !== child) return;
       this.rl?.close();
       this.rl = null;
       this.proc = null;
@@ -134,6 +135,7 @@ class RustCoreClient {
     });
 
     child.on('error', (err) => {
+      if (this.proc !== child) return;
       this.rl?.close();
       this.rl = null;
       this.proc = null;
@@ -274,9 +276,17 @@ if (!gotLock) {
     }
   });
 
+  const SLOW_METHODS = new Set([
+    'fidoReset',
+    'fidoHidReset',
+    'hsmGenerateKeypair',
+    'pivGenerateKeypair',
+    'openPgpGenerateKeypair',
+  ]);
+
   ipcMain.handle('core:call', async (_event, method: string, params?: Record<string, unknown>) => {
     const timeoutMs =
-      method === 'listDevices' ? 45000 : method === 'fidoReset' ? 35000 : 25000;
+      method === 'listDevices' ? 45000 : SLOW_METHODS.has(method) ? 60000 : 25000;
     return coreClient.call(method, params, timeoutMs);
   });
 

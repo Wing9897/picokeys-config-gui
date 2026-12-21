@@ -153,23 +153,23 @@ export function AuditPanel({ info, hsmDetails, secureBoot }: AuditPanelProps) {
         <SectionTitle>{tr('Attestation 與裝置識別', 'Attestation & Identity')}</SectionTitle>
         <Surface className="divide-y divide-[var(--divider)]">
           <div className="flex items-center justify-between px-5 py-3 text-xs">
-            <span className="text-[var(--text-muted)]">裝置類型</span>
+            <span className="text-[var(--text-muted)]">{tr('裝置類型', 'Device Type')}</span>
             <span className="font-medium text-[var(--text-primary)]">{info.productType}</span>
           </div>
           <div className="flex items-center justify-between px-5 py-3 text-xs">
-            <span className="text-[var(--text-muted)]">序號</span>
+            <span className="text-[var(--text-muted)]">{tr('序號', 'Serial Number')}</span>
             <span className="font-mono text-[11px] text-[var(--text-primary)]">
               {info.serial ?? '—'}
             </span>
           </div>
           <div className="flex items-center justify-between px-5 py-3 text-xs">
-            <span className="text-[var(--text-muted)]">HSM Attestation 憑證 (EF.C.DevAut)</span>
+            <span className="text-[var(--text-muted)]">{tr('HSM Attestation 憑證 (EF.C.DevAut)', 'HSM Attestation Cert (EF.C.DevAut)')}</span>
             <span className="text-[11px] text-[var(--text-secondary)]">
               {hsmDetails?.objects.some((o) => o.fileId === '2F02')
-                ? '已偵測 (0x2F02)'
+                ? tr('已偵測 (0x2F02)', 'Detected (0x2F02)')
                 : info.hasHsm
-                  ? '未偵測到 0x2F02'
-                  : '非 HSM 韌體'}
+                  ? tr('未偵測到 0x2F02', '0x2F02 not found')
+                  : tr('非 HSM 韌體', 'Not HSM firmware')}
             </span>
           </div>
         </Surface>

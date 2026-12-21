@@ -51,18 +51,36 @@ pub struct PicoCard {
 fn build_retry_le_apdu(apdu: &[u8], expected_len: u8) -> Vec<u8> {
     let mut retry_apdu = apdu.to_vec();
     if retry_apdu.len() == 4 {
-        // Case 1 -> Case 2
+        // Case 1 -> Case 2 short
         retry_apdu.push(expected_len);
     } else if retry_apdu.len() == 5 {
-        // Case 2: replace Le
+        // Case 2 short: replace Le
         retry_apdu[4] = expected_len;
+    } else if retry_apdu[4] == 0x00 && retry_apdu.len() >= 7 {
+        // Extended-length APDU (ISO 7816-4)
+        if retry_apdu.len() == 7 {
+            // Case 2 extended: replace 2-byte Le
+            retry_apdu[5] = 0x00;
+            retry_apdu[6] = expected_len;
+        } else {
+            let lc_ext = u16::from_be_bytes([retry_apdu[5], retry_apdu[6]]) as usize;
+            if retry_apdu.len() == 7 + lc_ext {
+                // Case 3 extended -> Case 4 extended: append 2-byte Le
+                retry_apdu.extend_from_slice(&[0x00, expected_len]);
+            } else if retry_apdu.len() == 9 + lc_ext {
+                // Case 4 extended: replace trailing 2-byte Le
+                let n = retry_apdu.len();
+                retry_apdu[n - 2] = 0x00;
+                retry_apdu[n - 1] = expected_len;
+            }
+        }
     } else {
         let lc = retry_apdu[4] as usize;
         if retry_apdu.len() == 5 + lc {
-            // Case 3 (no Le) -> Case 4 (append Le)
+            // Case 3 short (no Le) -> Case 4 short (append Le)
             retry_apdu.push(expected_len);
         } else {
-            // Case 4: replace trailing Le
+            // Case 4 short: replace trailing Le
             let last_idx = retry_apdu.len() - 1;
             retry_apdu[last_idx] = expected_len;
         }
@@ -289,6 +307,24 @@ mod tests {
         assert_eq!(
             build_retry_le_apdu(&[0x00, 0xA4, 0x04, 0x04, 0x02, 0xAA, 0xBB, 0x00], 0x0C),
             vec![0x00, 0xA4, 0x04, 0x04, 0x02, 0xAA, 0xBB, 0x0C]
+        );
+        // Case 2 extended replace Le
+        assert_eq!(
+            build_retry_le_apdu(&[0x00, 0xB0, 0x00, 0x00, 0x00, 0x00, 0x00], 0x40),
+            vec![0x00, 0xB0, 0x00, 0x00, 0x00, 0x00, 0x40]
+        );
+        // Case 3 extended -> Case 4 extended append Le (does NOT corrupt data)
+        assert_eq!(
+            build_retry_le_apdu(&[0x00, 0x46, 0x01, 0x00, 0x00, 0x00, 0x02, 0xDE, 0xAD], 0x20),
+            vec![0x00, 0x46, 0x01, 0x00, 0x00, 0x00, 0x02, 0xDE, 0xAD, 0x00, 0x20]
+        );
+        // Case 4 extended replace trailing 2-byte Le
+        assert_eq!(
+            build_retry_le_apdu(
+                &[0x00, 0x46, 0x01, 0x00, 0x00, 0x00, 0x02, 0xDE, 0xAD, 0x00, 0x00],
+                0x20
+            ),
+            vec![0x00, 0x46, 0x01, 0x00, 0x00, 0x00, 0x02, 0xDE, 0xAD, 0x00, 0x20]
         );
     }
 

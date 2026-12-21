@@ -51,6 +51,20 @@ export function useDeviceManager() {
 
   const scanningRef = useRef(false);
   const detailReqSeqRef = useRef(0);
+  const busyCountRef = useRef(0);
+
+  const withBusy = useCallback(async <T,>(task: () => Promise<T>): Promise<T> => {
+    busyCountRef.current += 1;
+    setBusy(true);
+    try {
+      return await task();
+    } finally {
+      busyCountRef.current = Math.max(0, busyCountRef.current - 1);
+      if (busyCountRef.current === 0) {
+        setBusy(false);
+      }
+    }
+  }, []);
 
   const showToast = useCallback((type: 'success' | 'error', message: string) => {
     setToast({ type, message });
@@ -195,8 +209,7 @@ export function useDeviceManager() {
       successMessage: string,
       options?: { reloadDetails?: boolean },
     ): Promise<boolean> => {
-      setBusy(true);
-      try {
+      return withBusy(async () => {
         const res = await runRpc(fn);
         if (res?.ok) {
           showToast('success', successMessage);
@@ -206,11 +219,9 @@ export function useDeviceManager() {
           return true;
         }
         return false;
-      } finally {
-        setBusy(false);
-      }
+      });
     },
-    [loadDeviceDetails, runRpc, selectedReader, showToast],
+    [loadDeviceDetails, runRpc, selectedReader, showToast, withBusy],
   );
 
   const actions = useMemo(
@@ -299,13 +310,10 @@ export function useDeviceManager() {
       },
       hsmGetRandom: async (length: number): Promise<string | null> => {
         if (!selectedReader) return null;
-        setBusy(true);
-        try {
+        return withBusy(async () => {
           const res = await runRpc((api) => api.hsmGetRandom(selectedReader, length));
           return res?.ok && res.data ? res.data.hex : null;
-        } finally {
-          setBusy(false);
-        }
+        });
       },
       hsmDeleteObject: async (fileIdHex: string) => {
         if (!selectedReader) return false;
@@ -325,8 +333,7 @@ export function useDeviceManager() {
       },
       hsmGenerateKeypair: async (userPin: string, keyId: number, algorithm: string) => {
         if (!selectedReader) return null;
-        setBusy(true);
-        try {
+        return withBusy(async () => {
           const res = await runRpc((api) =>
             api.hsmGenerateKeypair(selectedReader, userPin, keyId, algorithm),
           );
@@ -339,23 +346,18 @@ export function useDeviceManager() {
             };
           }
           return null;
-        } finally {
-          setBusy(false);
-        }
+        });
       },
       hsmWrapKey: async (userPin: string, keyId: number) => {
         if (!selectedReader) return null;
-        setBusy(true);
-        try {
+        return withBusy(async () => {
           const res = await runRpc((api) => api.hsmWrapKey(selectedReader, userPin, keyId));
           if (res?.ok && res.data) {
             showToast('success', `已匯出 Key ID ${keyId} 加密備份`);
             return res.data.wrappedBlobHex;
           }
           return null;
-        } finally {
-          setBusy(false);
-        }
+        });
       },
       hsmUnwrapKey: async (userPin: string, keyId: number, wrappedBlobHex: string) => {
         if (!selectedReader) return false;
@@ -373,17 +375,14 @@ export function useDeviceManager() {
       },
       oathValidatePassword: async (password: string): Promise<OathStatus | null> => {
         if (!selectedReader) return null;
-        setBusy(true);
-        try {
+        return withBusy(async () => {
           const res = await runRpc((api) => api.oathValidatePassword(selectedReader, password));
           if (res?.ok && res.data) {
             showToast('success', 'OATH 已解鎖');
             return res.data;
           }
           return null;
-        } finally {
-          setBusy(false);
-        }
+        });
       },
       oathSetPassword: async (newPassword: string | null) => {
         if (!selectedReader) return false;
@@ -394,13 +393,10 @@ export function useDeviceManager() {
       },
       oathCalculateOne: async (name: string, period: number): Promise<string | null> => {
         if (!selectedReader) return null;
-        setBusy(true);
-        try {
+        return withBusy(async () => {
           const res = await runRpc((api) => api.oathCalculateOne(selectedReader, name, period));
           return res?.ok && res.data ? res.data.code : null;
-        } finally {
-          setBusy(false);
-        }
+        });
       },
       oathPutAccount: async (params: OathPutAccountParams) => {
         return runAction((api) => api.oathPutAccount(params), '已新增 OATH 帳號');
@@ -440,8 +436,7 @@ export function useDeviceManager() {
         algorithm: string,
       ) => {
         if (!selectedReader) return null;
-        setBusy(true);
-        try {
+        return withBusy(async () => {
           const res = await runRpc((api) =>
             api.pivGenerateKeypair(selectedReader, pin, mgmtKeyHex, slotId, algorithm),
           );
@@ -450,9 +445,7 @@ export function useDeviceManager() {
             return res.data.publicKeyHex;
           }
           return null;
-        } finally {
-          setBusy(false);
-        }
+        });
       },
       pivPutCertificate: async (
         pin: string | null,
@@ -495,8 +488,7 @@ export function useDeviceManager() {
       },
       openPgpGenerateKeypair: async (adminPin: string, slot: string) => {
         if (!selectedReader) return null;
-        setBusy(true);
-        try {
+        return withBusy(async () => {
           const res = await runRpc((api) =>
             api.openPgpGenerateKeypair(selectedReader, adminPin, slot),
           );
@@ -505,9 +497,7 @@ export function useDeviceManager() {
             return res.data.publicKeyHex;
           }
           return null;
-        } finally {
-          setBusy(false);
-        }
+        });
       },
       openPgpUpdateMetadata: async (
         adminPin: string,
@@ -530,13 +520,10 @@ export function useDeviceManager() {
         return runAction((api) => api.fidoHidReset(), 'CTAP2 重置完成，請重插裝置');
       },
       fidoHidListCredentials: async (pin: string): Promise<PasskeyListResult | null> => {
-        setBusy(true);
-        try {
+        return withBusy(async () => {
           const res = await runRpc((api) => api.fidoHidListCredentials(pin));
           return res?.ok && res.data ? res.data : null;
-        } finally {
-          setBusy(false);
-        }
+        });
       },
       fidoHidDeleteCredential: async (pin: string, credentialIdHex: string) => {
         return runAction(
@@ -551,7 +538,7 @@ export function useDeviceManager() {
         );
       },
     }),
-    [runAction, runRpc, selectedReader],
+    [loadDeviceDetails, runAction, runRpc, selectedReader, showToast, withBusy],
   );
 
   return {

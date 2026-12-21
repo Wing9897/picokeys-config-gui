@@ -145,21 +145,21 @@ fn des_block(block: [u8; 8], key: [u8; 8], decrypt: bool) -> [u8; 8] {
 }
 
 pub fn tdes_encrypt_block(key: &[u8; 24], block: &[u8; 8]) -> [u8; 8] {
-    let k1: [u8; 8] = key[0..8].try_into().unwrap();
-    let k2: [u8; 8] = key[8..16].try_into().unwrap();
-    let k3: [u8; 8] = key[16..24].try_into().unwrap();
-    let b1 = des_block(*block, k1, false);
-    let b2 = des_block(b1, k2, true);
-    des_block(b2, k3, false)
+    let ([k1, k2, k3], []) = key.as_chunks::<8>() else {
+        unreachable!("24-byte key splits evenly into three 8-byte blocks");
+    };
+    let b1 = des_block(*block, *k1, false);
+    let b2 = des_block(b1, *k2, true);
+    des_block(b2, *k3, false)
 }
 
 pub fn tdes_decrypt_block(key: &[u8; 24], block: &[u8; 8]) -> [u8; 8] {
-    let k1: [u8; 8] = key[0..8].try_into().unwrap();
-    let k2: [u8; 8] = key[8..16].try_into().unwrap();
-    let k3: [u8; 8] = key[16..24].try_into().unwrap();
-    let b1 = des_block(*block, k3, true);
-    let b2 = des_block(b1, k2, false);
-    des_block(b2, k1, true)
+    let ([k1, k2, k3], []) = key.as_chunks::<8>() else {
+        unreachable!("24-byte key splits evenly into three 8-byte blocks");
+    };
+    let b1 = des_block(*block, *k3, true);
+    let b2 = des_block(b1, *k2, false);
+    des_block(b2, *k1, true)
 }
 
 // ---------------------------------------------------------------------------
