@@ -2,6 +2,7 @@ import {
   Check,
   ChevronDown,
   ExternalLink,
+  Globe,
   KeyRound,
   Palette,
   RefreshCw,
@@ -10,6 +11,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../i18n';
 import { THEMES, type ThemeId, type ThemePreset } from '../themes';
 import type { DeviceSummary } from '../types';
 import { StatusDot, Switch } from './ui';
@@ -43,6 +45,7 @@ export function TopBar({
 }: TopBarProps) {
   const [devMenuOpen, setDevMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const { lang, setLang, t } = useI18n();
 
   const devMenuRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<HTMLDivElement>(null);
@@ -115,7 +118,7 @@ export function TopBar({
               </>
             ) : (
               <span className="text-[var(--text-muted)]">
-                {scanning ? '掃描裝置中…' : '未連接裝置'}
+                {scanning ? t('home.scanning') : t('top.noDevice')}
               </span>
             )}
             <ChevronDown className="ml-0.5 h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
@@ -125,7 +128,7 @@ export function TopBar({
             type="button"
             onClick={onRefresh}
             disabled={scanning}
-            title="重新掃描裝置"
+            title={t('top.refresh')}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-[var(--text-muted)] transition hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] disabled:opacity-40"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${scanning ? 'animate-spin' : ''}`} />
@@ -203,15 +206,46 @@ export function TopBar({
           <div className="absolute top-10 right-0 w-72 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3.5 shadow-xl">
             <div className="flex items-center justify-between pb-2.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                <Globe className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                {t('top.language')}
+              </span>
+              <div className="inline-flex overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-input)] p-0.5 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setLang('zh')}
+                  className={`rounded-md px-2 py-0.5 transition ${
+                    lang === 'zh'
+                      ? 'bg-[var(--bg-surface)] font-medium text-[var(--text-primary)] shadow-2xs'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  繁中
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLang('en')}
+                  className={`rounded-md px-2 py-0.5 transition ${
+                    lang === 'en'
+                      ? 'bg-[var(--bg-surface)] font-medium text-[var(--text-primary)] shadow-2xs'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  EN
+                </button>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-[var(--divider)] pb-2.5 pt-2.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
                 <Palette className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-                介面風格
+                {t('top.theme')}
               </span>
               <button
                 type="button"
                 onClick={onCycleTheme}
                 className="text-[11px] font-medium text-[var(--text-muted)] transition hover:text-[var(--text-primary)]"
               >
-                循環切換 →
+                {t('top.cycleTheme')}
               </button>
             </div>
 
@@ -246,7 +280,7 @@ export function TopBar({
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)]">
                   <Terminal className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-                  APDU 除錯控制台
+                  {t('top.console')}
                 </span>
                 <Switch checked={showConsole} onChange={onToggleConsole} />
               </div>
@@ -263,13 +297,15 @@ export function TopBar({
             </div>
 
             <div className="mt-3 space-y-1 border-t border-[var(--divider)] pt-2.5">
-              <div className="px-1 text-[10px] font-medium text-[var(--text-muted)]">實用連結</div>
+              <div className="px-1 text-[10px] font-medium text-[var(--text-muted)]">
+                {t('top.quickLinks')}
+              </div>
               <button
                 type="button"
                 onClick={() => window.bokuNoKey?.openExternalLink?.('https://webauthn.io/profile')}
                 className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs text-[var(--text-secondary)] transition hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               >
-                <span>WebAuthn / Passkey 測試</span>
+                <span>{t('top.linkWebAuthn')}</span>
                 <ExternalLink className="h-3 w-3 opacity-60" />
               </button>
               <button
@@ -277,7 +313,7 @@ export function TopBar({
                 onClick={() => window.bokuNoKey?.openExternalLink?.('https://www.picokeys.com/')}
                 className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs text-[var(--text-secondary)] transition hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
               >
-                <span>PicoKeys 官網（刷韌體）</span>
+                <span>{t('top.linkPicoKeys')}</span>
                 <ExternalLink className="h-3 w-3 opacity-60" />
               </button>
             </div>

@@ -1,6 +1,7 @@
 import { AlertCircle, Check, KeyRound, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { getFeatureAvailability, type NavId } from './capabilities';
+import { useI18n } from './i18n';
 import { AboutPanel } from './components/AboutPanel';
 import { ApduConsole } from './components/ApduConsole';
 import { AuditPanel } from './components/AuditPanel';
@@ -52,6 +53,7 @@ export function App() {
   const [showConsole, setShowConsole] = useState(false);
   const [themeId, setThemeId] = useState<ThemeId>(loadSavedTheme);
   const theme = useMemo(() => getThemePreset(themeId), [themeId]);
+  const { t } = useI18n();
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme.id);
@@ -112,21 +114,21 @@ export function App() {
                   <KeyRound className="h-6 w-6" strokeWidth={1.7} />
                 </div>
                 <h2 className="mt-5 text-base font-semibold tracking-tight text-[var(--text-primary)]">
-                  連接您的 Pico Key
+                  {t('home.title')}
                 </h2>
                 <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  插入 RP2040 / RP2350 / ESP32-S2 / ESP32-S3 裝置即可自動偵測。
+                  {t('home.subtitle')}
                 </p>
 
                 {!pcscRunning && (
                   <p className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
-                    智慧卡服務待機中（不影響 WebCCID 直連）。
+                    {t('home.pcscIdle')}
                   </p>
                 )}
 
                 <div className="mt-6">
                   <Button onClick={() => scanDevices(false)} disabled={scanning}>
-                    {scanning ? '掃描中…' : '掃描裝置'}
+                    {scanning ? t('home.scanning') : t('home.scan')}
                   </Button>
                 </div>
               </div>

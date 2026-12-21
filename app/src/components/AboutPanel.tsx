@@ -1,24 +1,26 @@
 import { ExternalLink } from 'lucide-react';
+import { useI18n } from '../i18n';
 import { SectionTitle, StatusDot, Surface } from './ui';
 
 interface AboutPanelProps {
   coreVersion: string | null;
 }
 
-const LINKS = [
-  {
-    title: 'WebAuthn / Passkey 測試',
-    desc: '在線測試硬體金鑰註冊、登入與 Passkey 驗證流程。',
-    url: 'https://webauthn.io/profile',
-  },
-  {
-    title: 'PicoKeys 官網（刷韌體）',
-    desc: '下載與透過網頁刷入 Pico FIDO / Pico HSM / Pico OpenPGP 韌體。',
-    url: 'https://www.picokeys.com/',
-  },
-];
-
 export function AboutPanel({ coreVersion }: AboutPanelProps) {
+  const { t } = useI18n();
+  const links = [
+    {
+      title: t('top.linkWebAuthn'),
+      desc: t('about.linkWebAuthnDesc'),
+      url: 'https://webauthn.io/profile',
+    },
+    {
+      title: t('top.linkPicoKeys'),
+      desc: t('about.linkPicoKeysDesc'),
+      url: 'https://www.picokeys.com/',
+    },
+  ];
+
   return (
     <div className="space-y-7">
       <div className="flex items-center gap-4">
@@ -31,16 +33,14 @@ export function AboutPanel({ coreVersion }: AboutPanelProps) {
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
             PicoKeys Config GUI
           </h2>
-          <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-            v0.2.0 · 跨平台 Pico Key 桌面配置與管理工具
-          </p>
+          <p className="mt-0.5 text-xs text-[var(--text-muted)]">{t('about.subtitle')}</p>
         </div>
       </div>
 
       <section className="space-y-2.5">
-        <SectionTitle>實用連結</SectionTitle>
+        <SectionTitle>{t('about.links')}</SectionTitle>
         <Surface className="divide-y divide-[var(--divider)]">
-          {LINKS.map((item) => (
+          {links.map((item) => (
             <button
               key={item.url}
               type="button"
@@ -61,24 +61,24 @@ export function AboutPanel({ coreVersion }: AboutPanelProps) {
       </section>
 
       <section className="space-y-2.5">
-        <SectionTitle>系統資訊</SectionTitle>
+        <SectionTitle>{t('about.sysInfo')}</SectionTitle>
         <Surface className="divide-y divide-[var(--divider)]">
           <div className="flex items-center justify-between px-5 py-3 text-xs">
-            <span className="text-[var(--text-muted)]">Rust 核心狀態</span>
+            <span className="text-[var(--text-muted)]">{t('about.coreStatus')}</span>
             <span className="inline-flex items-center gap-2 font-mono text-[11px] text-[var(--text-primary)]">
               <StatusDot tone={coreVersion ? 'success' : 'warning'} />
               {coreVersion ? `v${coreVersion}` : 'offline'}
             </span>
           </div>
           <div className="flex items-center justify-between px-5 py-3 text-xs">
-            <span className="text-[var(--text-muted)]">授權條款</span>
+            <span className="text-[var(--text-muted)]">{t('about.license')}</span>
             <span className="font-mono text-[11px] text-[var(--text-primary)]">AGPL-3.0</span>
           </div>
         </Surface>
       </section>
 
       <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
-        免責聲明：本程式為非官方第三方開源工具，與 PicoKey 商業專案或原作者無關聯。
+        {t('about.disclaimer')}
       </p>
     </div>
   );
